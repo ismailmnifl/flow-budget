@@ -1,0 +1,3382 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" id="meta-theme-color" content="#F7F5F2" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="FlowBudget" />
+  <title>FlowBudget — Simple Expense Tracker</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #F7F5F2;
+      --surface: #FFFFFF;
+      --surface-soft: #F2EFEA;
+      --ink: #201E2D;
+      --muted: #9FA2AB;
+      --muted-dark: #6D707A;
+      --gold: #FECB02;
+      --coral: #E87151;
+      --coral-soft: rgba(232, 113, 81, 0.13);
+      --green: #189B63;
+      --green-soft: rgba(24, 155, 99, 0.12);
+      --gold-soft: rgba(254, 203, 2, 0.2);
+      --blue-soft: rgba(59, 130, 246, 0.12);
+      --blue: #2563EB;
+      --border: rgba(32, 30, 45, 0.08);
+      --shadow: 0 10px 30px rgba(32, 30, 45, 0.05);
+      --hero-bg: linear-gradient(155deg, #FFF7F2 0%, #FFFFFF 52%, #FFF9E6 100%);
+      --mini-bg: rgba(255, 255, 255, 0.85);
+      --pin-bg: linear-gradient(165deg, #FFF7F2 0%, #F7F5F2 55%, #FFF8DE 100%);
+      --input-bg: #FAF9F7;
+      --input-border: #E8E5DF;
+      --radius-lg: 26px;
+      --radius-md: 18px;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #12111A;
+      --surface: #1C1B26;
+      --surface-soft: #262433;
+      --ink: #F5F4F8;
+      --muted: #8E909E;
+      --muted-dark: #B5B7C5;
+      --gold: #FECB02;
+      --coral: #F27D5F;
+      --coral-soft: rgba(242, 125, 95, 0.16);
+      --green: #22C57E;
+      --green-soft: rgba(34, 197, 126, 0.15);
+      --gold-soft: rgba(254, 203, 2, 0.18);
+      --blue-soft: rgba(96, 165, 250, 0.16);
+      --blue: #60A5FA;
+      --border: rgba(255, 255, 255, 0.08);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --hero-bg: linear-gradient(155deg, #27212C 0%, #1C1B26 55%, #26231C 100%);
+      --mini-bg: rgba(38, 36, 51, 0.78);
+      --pin-bg: linear-gradient(165deg, #1E1A24 0%, #12111A 58%, #1E1C17 100%);
+      --input-bg: #262433;
+      --input-border: rgba(255, 255, 255, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+      overscroll-behavior-y: contain;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    button {
+      border: none;
+      background: none;
+      cursor: pointer;
+      color: inherit;
+      font: inherit;
+      touch-action: manipulation;
+    }
+
+    input, select {
+      font: inherit;
+      color: var(--ink);
+      font-size: 16px;
+    }
+
+    svg.ic { display: block; flex-shrink: 0; }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: calc(16px + env(safe-area-inset-top)) 18px calc(96px + env(safe-area-inset-bottom));
+    }
+
+    .privacy-active .sensitive {
+      filter: blur(8px);
+      user-select: none;
+      transition: filter 0.2s ease;
+    }
+    .sensitive { transition: filter 0.2s ease; }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+    .user-greeting {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-align: left;
+      padding: 4px 8px 4px 4px;
+      border-radius: 18px;
+      transition: background 0.15s ease;
+      min-width: 0;
+    }
+    .user-greeting:active { background: var(--surface-soft); }
+    .avatar-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #201E2D 0%, #3E3A58 100%);
+      color: var(--gold);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 17px;
+      flex-shrink: 0;
+      overflow: hidden;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+    }
+    .avatar-badge img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .greeting-sub { font-size: 12px; color: var(--muted-dark); font-weight: 600; }
+    .greeting-name-row { display: flex; align-items: center; gap: 6px; }
+    .greeting-name {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 155px;
+    }
+    .edit-name-chip {
+      color: var(--muted-dark);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      width: 22px;
+      height: 22px;
+      display: grid;
+      place-items: center;
+    }
+    .header-actions { display: flex; gap: 7px; flex-shrink: 0; }
+    .icon-btn {
+      width: 39px;
+      height: 39px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+      transition: transform 0.12s ease;
+    }
+    .icon-btn:active { transform: scale(0.93); }
+
+    /* Top Search & Sort Bar */
+    .top-tools-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .search-box {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0 12px;
+      height: 42px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
+      transition: border-color 0.15s ease;
+    }
+    .search-box:focus-within {
+      border-color: var(--ink);
+    }
+    .search-icon {
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .search-box input {
+      width: 100%;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+      padding: 0;
+      -webkit-appearance: none;
+    }
+    .search-box input::placeholder {
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .search-box input::-webkit-search-cancel-button {
+      -webkit-appearance: none;
+      display: none;
+    }
+    .search-clear-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--surface-soft);
+      color: var(--muted-dark);
+      display: none;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .search-clear-btn.visible { display: grid; }
+
+    .sort-pill {
+      position: relative;
+      height: 42px;
+      padding: 0 13px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--ink);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .sort-pill.is-custom {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+    .sort-pill:active { transform: scale(0.96); }
+    .sort-pill select {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .app-shell.is-searching .hero-card,
+    .app-shell.is-searching .quick-actions {
+      display: none;
+    }
+
+    /* Hero Card */
+    .hero-card {
+      position: relative;
+      background: var(--hero-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 20px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+      overflow: hidden;
+      text-align: center;
+    }
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      top: -45px;
+      right: -35px;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(254, 203, 2, 0.18) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .balance-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted-dark);
+    }
+    .eye-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      color: var(--muted-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .eye-btn:active { background: var(--surface-soft); }
+    .balance-amount {
+      text-align: center;
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin: 4px 0 4px;
+      line-height: 1.1;
+    }
+    .balance-amount.negative { color: var(--coral); }
+    .balance-sub {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted-dark);
+      margin-bottom: 12px;
+    }
+
+    .setup-money-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 14px;
+      transition: transform 0.12s ease;
+    }
+    .setup-money-btn.urgent {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 15px;
+      background: var(--gold);
+      color: #201E2D;
+      border: none;
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: 0 6px 16px rgba(254, 203, 2, 0.35);
+    }
+    .setup-money-btn:active { transform: scale(0.97); }
+
+    .progress-wrap { margin-bottom: 16px; text-align: left; }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted-dark);
+      margin-bottom: 6px;
+    }
+    .progress-track {
+      height: 10px;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--green), var(--gold));
+      transition: width 0.35s ease, background 0.3s ease;
+    }
+    .progress-fill.warn { background: linear-gradient(90deg, var(--gold), var(--coral)); }
+    .progress-fill.over { background: var(--coral); }
+
+    .mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .mini-card {
+      background: var(--mini-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      text-align: left;
+      transition: transform 0.12s ease;
+    }
+    .mini-card:active { transform: scale(0.98); }
+    .mini-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted-dark);
+      margin-bottom: 4px;
+    }
+    .mini-val { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+    .mini-sub { font-size: 11px; font-weight: 600; color: var(--muted); margin-top: 2px; }
+    .pill-edit {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: var(--ink);
+    }
+
+    /* Quick Actions */
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .action-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .action-circle {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.1);
+      transition: transform 0.14s ease;
+    }
+    .action-item:active .action-circle { transform: scale(0.92); }
+    .ac-coral { background: var(--coral); color: #fff; }
+    .ac-green { background: var(--green); color: #fff; }
+    .ac-gold { background: var(--gold); color: #201E2D; }
+    .ac-dark { background: #201E2D; color: #fff; border: 1px solid var(--border); }
+    html[data-theme="dark"] .ac-dark { background: var(--surface-soft); color: #fff; }
+
+    /* Segmented Tabs (4 tabs fit cleanly) */
+    .tabs-wrap {
+      display: flex;
+      background: var(--surface-soft);
+      padding: 4px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 9px 4px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--muted-dark);
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: var(--ink);
+      color: var(--bg);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+    }
+
+    .list-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 8px 2px 10px;
+      gap: 8px;
+    }
+    .list-title { font-size: 15px; font-weight: 800; }
+    .filter-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted-dark);
+      flex-shrink: 0;
+    }
+    .filter-chip.active {
+      background: var(--coral-soft);
+      color: var(--coral);
+      border-color: rgba(232, 113, 81, 0.35);
+    }
+
+    /* Fixed Monthly Summary Card */
+    .fixed-summary-card {
+      background: var(--hero-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+    }
+    .fixed-summary-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 11px;
+    }
+    .fixed-summary-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted-dark);
+    }
+    .fixed-summary-total {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-top: 2px;
+    }
+    .fixed-summary-btns {
+      display: flex;
+      gap: 8px;
+    }
+    .fixed-action-btn {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 13px;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease;
+    }
+    .fixed-action-btn:active { transform: scale(0.97); }
+    .fixed-action-btn.primary {
+      background: var(--ink);
+      color: var(--bg);
+    }
+    .fixed-action-btn.sync {
+      background: var(--gold);
+      color: #201E2D;
+    }
+
+    /* iOS Toggle Switch */
+    .ios-switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 27px;
+      flex-shrink: 0;
+    }
+    .ios-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+    .ios-slider {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      transition: background 0.2s ease;
+      cursor: pointer;
+    }
+    .ios-slider::before {
+      content: "";
+      position: absolute;
+      width: 21px;
+      height: 21px;
+      left: 2px;
+      top: 2px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+      transition: transform 0.2s ease;
+    }
+    .ios-switch input:checked + .ios-slider {
+      background: var(--green);
+      border-color: var(--green);
+    }
+    .ios-switch input:checked + .ios-slider::before {
+      transform: translateX(19px);
+    }
+
+    .fixed-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .fixed-month-pill {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.12s ease;
+    }
+    .fixed-month-pill:active { transform: scale(0.96); }
+    .fixed-month-pill.add {
+      background: var(--coral-soft);
+      color: var(--coral);
+    }
+    .fixed-month-pill.added {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+    .fixed-card-dim {
+      opacity: 0.68;
+    }
+
+    .tx-list { display: flex; flex-direction: column; gap: 10px; }
+    .tx-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 13px 14px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+    }
+    .tx-main { display: flex; align-items: center; gap: 12px; }
+    .tx-check {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border: 2px solid var(--muted);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+    .tx-check.checked { background: var(--green); border-color: var(--green); color: #fff; }
+
+    /* Sleek Item Icon / Photo / Brand Badge */
+    .tx-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .svg-icon-wrap {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+    }
+    .tx-avatar-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .brand-logo-wrap {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      padding: 8px;
+    }
+    .brand-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .brand-badge {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 10.5px;
+      letter-spacing: -0.02em;
+      text-align: center;
+      line-height: 1.05;
+      padding: 2px;
+    }
+
+    .tx-info { flex: 1; min-width: 0; text-align: left; }
+    .tx-title {
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tx-card.is-paid .tx-title { text-decoration: line-through; color: var(--muted); }
+    .tx-meta { display: flex; align-items: center; gap: 6px; margin-top: 3px; flex-wrap: wrap; }
+    .badge { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
+    .badge-paid { background: var(--green-soft); color: var(--green); }
+    .badge-unpaid { background: var(--coral-soft); color: var(--coral); }
+    .badge-split { background: var(--gold-soft); color: #C59B00; }
+    html[data-theme="light"] .badge-split { color: #8F6F00; }
+    .badge-fixed { background: var(--blue-soft); color: var(--blue); }
+    .badge-deferred { background: var(--surface-soft); color: var(--ink); }
+    .tx-date { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .tx-amount { font-size: 15px; font-weight: 800; text-align: right; flex-shrink: 0; }
+    .tx-amount.expense { color: var(--ink); }
+    .tx-amount.income { color: var(--green); }
+    .tx-amount.owed { color: #D4A100; }
+
+    .tx-actions {
+      display: none;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tx-card.expanded .tx-actions { display: flex; }
+    .mini-act-btn {
+      flex: 1;
+      min-width: 78px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .mini-act-btn.split { background: var(--gold-soft); color: #C29600; }
+    html[data-theme="light"] .mini-act-btn.split { color: #7C5E00; }
+    .mini-act-btn.defer { background: var(--surface-soft); color: var(--ink); }
+    .mini-act-btn.danger { background: var(--coral-soft); color: var(--coral); }
+    .mini-act-btn.success { background: var(--green-soft); color: var(--green); }
+
+    .income-section { margin-top: 22px; }
+    .empty-state {
+      text-align: center;
+      padding: 32px 18px;
+      background: var(--surface);
+      border-radius: 22px;
+      border: 1px dashed var(--border);
+      color: var(--muted-dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .empty-icon-circle {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: var(--surface-soft);
+      color: var(--muted-dark);
+      display: grid;
+      place-items: center;
+      margin-bottom: 10px;
+    }
+    .empty-text { font-size: 14px; font-weight: 700; margin-bottom: 4px; color: var(--ink); }
+    .empty-sub { font-size: 12px; color: var(--muted); max-width: 280px; }
+
+    /* Bottom Sheet Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 14, 22, 0.55);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 50;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    #icon-picker-modal { z-index: 70; }
+    .sheet {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border-radius: 28px 28px 0 0;
+      padding: 14px 20px calc(24px + env(safe-area-inset-bottom));
+      box-shadow: 0 -10px 40px rgba(0,0,0,0.25);
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: slideUp 0.22s ease;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .sheet-handle {
+      width: 42px;
+      height: 5px;
+      border-radius: 99px;
+      background: var(--surface-soft);
+      margin: 0 auto 14px;
+    }
+    .sheet-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .close-x-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--surface-soft);
+      display: grid;
+      place-items: center;
+      color: var(--muted-dark);
+    }
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted-dark);
+      margin-bottom: 6px;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 15px;
+      border: 1.5px solid var(--input-border);
+      background: var(--input-bg);
+      font-size: 16px;
+      font-weight: 700;
+      outline: none;
+    }
+    .field input:focus { border-color: var(--ink); }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 15px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .toggle-row-title {
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+    .toggle-row-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted-dark);
+      margin-top: 2px;
+    }
+
+    .avatar-picker-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface-soft);
+      border-radius: 16px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+    }
+    .avatar-preview-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      background: var(--surface);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+    }
+    .avatar-picker-btns { display: flex; gap: 6px; flex: 1; flex-wrap: wrap; }
+    .pick-chip {
+      padding: 8px 11px;
+      border-radius: 11px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pick-chip:active { transform: scale(0.96); }
+
+    .logo-search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .logo-search-row input {
+      flex: 1;
+      padding: 11px 13px;
+      border-radius: 13px;
+      border: 1.5px solid var(--input-border);
+      background: var(--input-bg);
+      font-size: 16px;
+      font-weight: 700;
+      outline: none;
+    }
+    .logo-search-btn {
+      padding: 0 14px;
+      border-radius: 13px;
+      background: var(--ink);
+      color: var(--bg);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .picker-section-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted-dark);
+      margin: 14px 0 8px;
+    }
+    .picker-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .picker-item {
+      background: var(--surface-soft);
+      border: 1.5px solid transparent;
+      border-radius: 15px;
+      padding: 9px 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.15;
+    }
+    .picker-item:active { border-color: var(--ink); transform: scale(0.95); }
+    .picker-badge-preview {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .seg-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .choice-pill {
+      padding: 11px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      font-size: 13px;
+      font-weight: 700;
+      border: 1.5px solid transparent;
+    }
+    .choice-pill.active { background: var(--ink); color: var(--bg); }
+
+    .primary-btn {
+      width: 100%;
+      padding: 15px;
+      border-radius: 16px;
+      background: var(--ink);
+      color: var(--bg);
+      font-size: 15px;
+      font-weight: 800;
+      margin-top: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .primary-btn.coral { background: var(--coral); color: #fff; }
+    .secondary-btn {
+      width: 100%;
+      padding: 13px;
+      border-radius: 16px;
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 700;
+      margin-top: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* PIN & ONBOARDING */
+    .pin-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: var(--pin-bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(20px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+      overflow-y: auto;
+    }
+    .pin-screen.hidden { display: none; }
+    .modern-logo-mark {
+      width: 68px;
+      height: 68px;
+      border-radius: 22px;
+      margin-bottom: 14px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.22);
+      overflow: hidden;
+    }
+    .pin-title { font-size: 22px; font-weight: 800; margin-bottom: 4px; text-align: center; }
+    .pin-sub { font-size: 13px; color: var(--muted-dark); font-weight: 600; margin-bottom: 22px; text-align: center; }
+
+    .onboard-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .currency-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .cur-pill {
+      flex: 1;
+      min-width: 58px;
+      padding: 10px 6px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      font-size: 13px;
+      font-weight: 800;
+      text-align: center;
+    }
+    .cur-pill.active { background: var(--ink); color: var(--bg); }
+
+    .pin-dots { display: flex; gap: 16px; margin-bottom: 26px; }
+    .pin-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid var(--ink);
+      transition: all 0.15s ease;
+    }
+    .pin-dot.filled { background: var(--ink); transform: scale(1.1); }
+    .pin-dots.shake { animation: shake 0.35s ease; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+    .keypad { display: grid; grid-template-columns: repeat(3, 76px); gap: 14px; }
+    .key-btn {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 25px;
+      font-weight: 800;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+      display: grid;
+      place-items: center;
+    }
+    .key-btn:active { background: var(--ink); color: var(--bg); transform: scale(0.94); }
+    .key-btn.ghost { background: transparent; border: none; box-shadow: none; font-size: 14px; font-weight: 700; color: var(--muted-dark); }
+    .pin-hint { margin-top: 20px; font-size: 12px; color: var(--muted-dark); font-weight: 600; text-align: center; }
+
+    .toast {
+      position: fixed;
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink);
+      color: var(--bg);
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+      white-space: nowrap;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.25);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+  <input type="file" id="hidden-photo-input" accept="image/*" style="display:none;" />
+
+  <!-- PIN & FIRST-TIME SETUP SCREEN -->
+  <div id="pin-screen" class="pin-screen">
+    <div class="modern-logo-mark">
+      <svg viewBox="0 0 180 180" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#171624"/>
+            <stop offset="100%" stop-color="#2D2A42"/>
+          </linearGradient>
+          <linearGradient id="coralCard" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#F68A6B"/>
+            <stop offset="100%" stop-color="#E25D3C"/>
+          </linearGradient>
+          <linearGradient id="goldBar" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#FECB02"/>
+            <stop offset="100%" stop-color="#FFDF5D"/>
+          </linearGradient>
+        </defs>
+        <rect width="180" height="180" fill="url(#bgGrad)"/>
+        <circle cx="145" cy="35" r="55" fill="#FECB02" opacity="0.12"/>
+        <rect x="34" y="42" width="112" height="72" rx="18" fill="url(#coralCard)" transform="rotate(-6 90 78)"/>
+        <rect x="32" y="60" width="116" height="78" rx="20" fill="#FFFFFF"/>
+        <rect x="48" y="80" width="44" height="10" rx="5" fill="url(#goldBar)"/>
+        <rect x="48" y="100" width="66" height="8" rx="4" fill="#E6E4EC"/>
+        <circle cx="122" cy="99" r="12" fill="#201E2D"/>
+        <path d="M117 99 l4 4 l7 -8" stroke="#FECB02" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <div class="pin-title" id="pin-screen-title">FlowBudget</div>
+    <div class="pin-sub" id="pin-status-text">Set up your private budget</div>
+
+    <div id="onboard-box" class="onboard-card" style="display:none;">
+      <div class="field">
+        <label>What's your name? (shown at the top)</label>
+        <input type="text" id="onboard-name" placeholder="Enter your name..." autocomplete="name" />
+      </div>
+      <div class="field">
+        <label>Current Money / Monthly Salary (optional)</label>
+        <input type="number" id="onboard-salary" inputmode="decimal" step="any" placeholder="e.g., 4000" />
+      </div>
+      <div class="field">
+        <label>Preferred Currency</label>
+        <div class="currency-pills" id="onboard-currencies">
+          <button type="button" class="cur-pill active" data-cur="DH">DH</button>
+          <button type="button" class="cur-pill" data-cur="MAD">MAD</button>
+          <button type="button" class="cur-pill" data-cur="$">$</button>
+          <button type="button" class="cur-pill" data-cur="€">€</button>
+          <button type="button" class="cur-pill" data-cur="£">£</button>
+        </div>
+      </div>
+      <button class="primary-btn" id="onboard-next-btn">Next: Create Your PIN</button>
+    </div>
+
+    <div id="keypad-box" style="display:flex; flex-direction:column; align-items:center;">
+      <div class="pin-dots" id="pin-dots">
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+      </div>
+      <div class="keypad">
+        <button class="key-btn" data-key="1">1</button>
+        <button class="key-btn" data-key="2">2</button>
+        <button class="key-btn" data-key="3">3</button>
+        <button class="key-btn" data-key="4">4</button>
+        <button class="key-btn" data-key="5">5</button>
+        <button class="key-btn" data-key="6">6</button>
+        <button class="key-btn" data-key="7">7</button>
+        <button class="key-btn" data-key="8">8</button>
+        <button class="key-btn" data-key="9">9</button>
+        <button class="key-btn ghost" id="pin-left-btn">Clear</button>
+        <button class="key-btn" data-key="0">0</button>
+        <button class="key-btn ghost" id="pin-back">
+          <svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>
+        </button>
+      </div>
+      <div class="pin-hint" id="pin-hint">No default PIN — only your personal PIN works.</div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div class="app-shell" id="app-shell">
+    <header class="header">
+      <button class="user-greeting" id="edit-name-top-btn" aria-label="Edit your name or photo">
+        <div class="avatar-badge" id="avatar-badge">M</div>
+        <div>
+          <div class="greeting-sub" id="greeting-time">Good evening</div>
+          <div class="greeting-name-row">
+            <div class="greeting-name" id="display-name">My Budget</div>
+            <span class="edit-name-chip">
+              <svg class="ic" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            </span>
+          </div>
+        </div>
+      </button>
+      <div class="header-actions">
+        <button class="icon-btn" id="theme-toggle-btn" title="Dark / Light Mode" aria-label="Switch Theme"></button>
+        <button class="icon-btn" id="lock-btn" title="Lock App" aria-label="Lock App">
+          <svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </button>
+        <button class="icon-btn" id="settings-btn" title="Settings" aria-label="Settings">
+          <svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- TOP SEARCH & SORT BAR -->
+    <div class="top-tools-row">
+      <div class="search-box">
+        <span class="search-icon">
+          <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </span>
+        <input type="search" id="top-search-input" placeholder="Search items, tags, amounts..." autocomplete="off" enterkeyhint="search" />
+        <button type="button" class="search-clear-btn" id="top-search-clear" aria-label="Clear search">
+          <svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="sort-pill" id="sort-pill">
+        <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>
+        <span id="sort-label">Newest</span>
+        <select id="sort-select" aria-label="Sort items">
+          <option value="newest">Newest (Default)</option>
+          <option value="amount-desc">Amount: High to Low</option>
+          <option value="amount-asc">Amount: Low to High</option>
+          <option value="alpha-asc">Name: A to Z</option>
+          <option value="unpaid-first">Unpaid First</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- HERO CARD -->
+    <section class="hero-card">
+      <div class="balance-label-row">
+        <span>Left to Spend (This Month)</span>
+        <button class="eye-btn" id="privacy-toggle" aria-label="Hide or show balances"></button>
+      </div>
+      <div class="balance-amount sensitive" id="left-balance">0 DH</div>
+      <div class="balance-sub sensitive" id="cash-in-hand-sub">Unpaid bills still to pay: 0 DH</div>
+
+      <button class="setup-money-btn urgent" id="hero-set-money-btn"></button>
+
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="budget-pct-label">0% of income allocated</span>
+          <span class="sensitive" id="next-month-preview">Next month: 0 DH</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="mini-grid">
+        <button class="mini-card" id="edit-salary-card">
+          <div class="mini-head">
+            <span>Income</span>
+            <span class="pill-edit">Edit</span>
+          </div>
+          <div class="mini-val sensitive" id="total-income-val" style="color: var(--green);">0 DH</div>
+          <div class="mini-sub sensitive" id="salary-breakdown">Base Money: 0 DH</div>
+        </button>
+
+        <div class="mini-card">
+          <div class="mini-head">
+            <span>This Month</span>
+            <span class="pill-edit" id="paid-count-pill" style="background: var(--coral-soft); color: var(--coral);">0/0 paid</span>
+          </div>
+          <div class="mini-val sensitive" id="total-expense-val">0 DH</div>
+          <div class="mini-sub sensitive" id="paid-breakdown">Paid: 0 DH</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUICK ACTIONS -->
+    <div class="quick-actions">
+      <button class="action-item" id="btn-add-expense">
+        <div class="action-circle ac-coral">
+          <svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </div>
+        <span>Expense</span>
+      </button>
+      <button class="action-item" id="btn-add-income">
+        <div class="action-circle ac-green">
+          <svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="17" y1="7" x2="7" y2="17"/><polyline points="17 17 7 17 7 7"/></svg>
+        </div>
+        <span>Income</span>
+      </button>
+      <button class="action-item" id="btn-add-owed">
+        <div class="action-circle ac-gold">
+          <svg class="ic" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <span>Owed Me</span>
+      </button>
+      <button class="action-item" id="btn-new-month">
+        <div class="action-circle ac-dark">
+          <svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        </div>
+        <span>New Month</span>
+      </button>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs-wrap">
+      <button class="tab-btn active" data-tab="this">This (<span id="count-this">0</span>)</button>
+      <button class="tab-btn" data-tab="next">Next (<span id="count-next">0</span>)</button>
+      <button class="tab-btn" data-tab="fixed">Fixed (<span id="count-fixed">0</span>)</button>
+      <button class="tab-btn" data-tab="owed">Owed (<span id="count-owed">0</span>)</button>
+    </div>
+
+    <!-- LIST HEADER -->
+    <div class="list-header">
+      <div class="list-title" id="list-heading">This Month's Expenses</div>
+      <button class="filter-chip" id="filter-unpaid-btn">Unpaid Only</button>
+    </div>
+
+    <!-- FIXED SUMMARY (Shown only on Fixed tab) -->
+    <div id="fixed-summary-wrap" style="display:none;"></div>
+
+    <!-- MAIN LIST -->
+    <div class="tx-list" id="main-list"></div>
+
+    <!-- EXTRA INCOME LIST -->
+    <div class="income-section" id="extra-income-section" style="display:none;">
+      <div class="list-header">
+        <div class="list-title">Extra Income This Month</div>
+      </div>
+      <div class="tx-list" id="income-list"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: PROFILE -->
+  <div class="modal-backdrop" id="name-modal">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">
+        <span>Your Profile</span>
+        <button class="close-x-btn" onclick="closeModal('name-modal')">
+          <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="avatar-picker-bar">
+        <div class="avatar-preview-box" id="profile-photo-preview"></div>
+        <div class="avatar-picker-btns">
+          <button type="button" class="pick-chip" id="upload-profile-photo-btn">
+            <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            Upload Photo
+          </button>
+          <button type="button" class="pick-chip" id="clear-profile-photo-btn">Remove</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Name shown at the top</label>
+        <input type="text" id="quick-name-input" placeholder="Enter your name..." />
+      </div>
+      <button class="primary-btn" id="save-quick-name-btn">Save Profile</button>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT EXPENSE -->
+  <div class="modal-backdrop" id="expense-modal">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">
+        <span id="expense-modal-title">Add Expense</span>
+        <button class="close-x-btn" onclick="closeModal('expense-modal')">
+          <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <input type="hidden" id="exp-id" />
+
+      <div class="avatar-picker-bar">
+        <div class="avatar-preview-box" id="exp-icon-preview"></div>
+        <div class="avatar-picker-btns">
+          <button type="button" class="pick-chip" onclick="openIconPicker('exp')">
+            <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+            Bank / Logo / Icon
+          </button>
+          <button type="button" class="pick-chip" onclick="triggerPhotoUpload('exp')">
+            <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            Photo
+          </button>
+          <button type="button" class="pick-chip" onclick="pickRandomFor('exp')" title="Random Icon">
+            <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>What is it for? (e.g., Bike payment, Chaabi Bank, Eqdom)</label>
+        <input type="text" id="exp-title" placeholder="Title..." autocomplete="off" />
+      </div>
+      <div class="field">
+        <label>Amount</label>
+        <input type="number" id="exp-amount" inputmode="decimal" step="any" placeholder="0" />
+      </div>
+      <div class="field">
+        <label>Which month?</label>
+        <div class="seg-choice">
+          <button type="button" class="choice-pill active" id="month-this-btn">This Month</button>
+          <button type="button" class="choice-pill" id="month-next-btn">Next Month</button>
+        </div>
+      </div>
+      <button class="primary-btn coral" id="save-expense-btn">Save Expense</button>
+      <button class="secondary-btn" onclick="closeModal('expense-modal')">Cancel</button>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT FIXED MONTHLY PAYMENT -->
+  <div class="modal-backdrop" id="fixed-modal">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">
+        <span id="fixed-modal-title">Add Fixed Payment</span>
+        <button class="close-x-btn" onclick="closeModal('fixed-modal')">
+          <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <input type="hidden" id="fixed-id" />
+
+      <div class="avatar-picker-bar">
+        <div class="avatar-preview-box" id="fixed-icon-preview"></div>
+        <div class="avatar-picker-btns">
+          <button type="button" class="pick-chip" onclick="openIconPicker('fixed')">
+            <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+            Bank / Logo / Icon
+          </button>
+          <button type="button" class="pick-chip" onclick="triggerPhotoUpload('fixed')">
+            <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            Photo
+          </button>
+          <button type="button" class="pick-chip" onclick="pickRandomFor('fixed')" title="Random Icon">
+            <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Monthly Obligation (e.g., Motorcycle, Chaabi Bank, Eqdom, Al Amana)</label>
+        <input type="text" id="fixed-title" placeholder="Title..." autocomplete="off" />
+      </div>
+      <div class="field">
+        <label>Monthly Amount</label>
+        <input type="number" id="fixed-amount" inputmode="decimal" step="any" placeholder="0" />
+      </div>
+      <div class="field">
+        <label>Optional Note / Due Day (e.g., Every 5th)</label>
+        <input type="text" id="fixed-note" placeholder="Optional..." autocomplete="off" />
+      </div>
+
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-row-title">Active Every Month</div>
+          <div class="toggle-row-sub">Automatically deduct when starting a New Month</div>
+        </div>
+        <label class="ios-switch">
+          <input type="checkbox" id="fixed-enabled-chk" checked />
+          <span class="ios-slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-row-title">Auto-mark as Paid</div>
+          <div class="toggle-row-sub">Turn on if bank auto-debits it automatically</div>
+        </div>
+        <label class="ios-switch">
+          <input type="checkbox" id="fixed-autopaid-chk" />
+          <span class="ios-slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-row" id="fixed-add-now-row">
+        <div>
+          <div class="toggle-row-title">Add to This Month Right Now</div>
+          <div class="toggle-row-sub">Immediately deduct from This Month's balance</div>
+        </div>
+        <label class="ios-switch">
+          <input type="checkbox" id="fixed-addnow-chk" checked />
+          <span class="ios-slider"></span>
+        </label>
+      </div>
+
+      <button class="primary-btn" id="save-fixed-btn">Save Fixed Payment</button>
+      <button class="secondary-btn" onclick="closeModal('fixed-modal')">Cancel</button>
+    </div>
+  </div>
+
+  <!-- MODAL: EXTRA INCOME -->
+  <div class="modal-backdrop" id="income-modal">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">
+        <span>Add Extra Income</span>
+        <button class="close-x-btn" onclick="closeModal('income-modal')">
+          <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="avatar-picker-bar">
+        <div class="avatar-preview-box" id="inc-icon-preview"></div>
+        <div class="avatar-picker-btns">
+          <button type="button" class="pick-chip" onclick="openIconPicker('inc')">
+            <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+            Bank / Logo / Icon
+          </button>
+          <button type="button" class="pick-chip" onclick="triggerPhotoUpload('inc')">
+            <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            Photo
+          </button>
+          <button type="button" class="pick-chip" onclick="pickRandomFor('inc')" title="Random Icon">
+            <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Source / Person</label>
+        <input type="text" id="inc-title" placeholder="e.g., Freelance, Ahmed, Gift" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label>Amount</label>
+        <input type="number" id="inc-amount" inputmode="decimal" step="any" placeholder="0" />
+      </div>
+      <button class="primary-btn" style="background: var(--green); color:#fff;" id="save-income-btn">Add Income</button>
+    </div>
+  </div>
+
+  <!-- MODAL: OWED TO ME -->
+  <div class="modal-backdrop" id="owed-modal">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">
+        <span>Someone Owes Me</span>
+        <button class="close-x-btn" onclick="closeModal('owed-modal')">
+          <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="avatar-picker-bar">
+        <div class="avatar-preview-box" id="owed-icon-preview"></div>
+        <div class="avatar-picker-btns">
+          <button type="button" class="pick-chip" onclick="openIconPicker('owed')">
+            <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+            Icon / Logo
+          </button>
+          <button type="button" class="pick-chip" onclick="triggerPhotoUpload('owed')">
+            <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            Person Photo
+          </button>
+          <button type="button" class="pick-chip" onclick="pickRandomFor('owed')" title="Random Icon">
+            <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Person / Note</label>
+        <input type="text" id="owed-title" placeholder="e.g., Karim - lunch / loan" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label>Amount</label>
+        <input type="number" id="owed-amount" inputmode="decimal" step="any" placeholder="0" />
+      </div>
+      <button class="primary-btn" style="background: var(--gold); color: #201E2D;" id="save-owed-btn">Save IOU</button>
+    </div>
+  </div>
+
+  <!-- MODAL: BIG LOGO API + BANK & ICON PICKER -->
+  <div class="modal-backdrop" id="icon-picker-modal">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">
+        <span>Logos, Banks & Icons</span>
+        <button class="close-x-btn" onclick="closeModal('icon-picker-modal')">
+          <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="logo-search-row">
+        <input type="text" id="logo-search-input" placeholder="Search Chaabi, Eqdom, Amana, or domain..." autocomplete="off" />
+        <button type="button" class="logo-search-btn" id="logo-api-search-btn">Find Logo</button>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-bottom:8px;">
+        <button type="button" class="pick-chip" style="flex:1; justify-content:center; padding:10px;" id="picker-upload-btn">
+          <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          Phone Photo
+        </button>
+        <button type="button" class="pick-chip" style="flex:1; justify-content:center; padding:10px;" id="picker-random-btn">
+          <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+          Random
+        </button>
+      </div>
+
+      <div id="api-results-wrap" style="display:none;">
+        <div class="picker-section-label">Live Logo API Results</div>
+        <div class="picker-grid" id="api-results-grid"></div>
+      </div>
+
+      <div class="picker-section-label">Moroccan Banks, Microfinance & Credit</div>
+      <div class="picker-grid" id="brand-grid"></div>
+
+      <div class="picker-section-label">Payments, Telecom & Utilities</div>
+      <div class="picker-grid" id="pay-grid"></div>
+
+      <div class="picker-section-label">Subscriptions & Brands</div>
+      <div class="picker-grid" id="service-grid"></div>
+
+      <div class="picker-section-label">Category & Obligation Icons</div>
+      <div class="picker-grid" id="svg-grid"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: SPLIT EXPENSE -->
+  <div class="modal-backdrop" id="split-modal">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">
+        <span>Split Across Months</span>
+        <button class="close-x-btn" onclick="closeModal('split-modal')">
+          <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <input type="hidden" id="split-exp-id" />
+      <p style="font-size:13px; color:var(--muted-dark); margin:0 0 14px; font-weight:600;">
+        Pay part of <strong id="split-exp-name" style="color:var(--ink);"></strong> (<span id="split-exp-total"></span>) this month and push the rest to <strong>Next Month</strong>.
+      </p>
+      <button class="primary-btn" style="background: var(--gold); color: #201E2D; margin-bottom: 14px;" id="split-5050-btn">
+        Quick Split 50% / 50%
+      </button>
+      <div class="field">
+        <label>Or pay a custom amount This Month:</label>
+        <input type="number" id="split-now-input" inputmode="decimal" step="any" placeholder="Amount to pay now" />
+      </div>
+      <div style="font-size:12px; font-weight:700; color:var(--muted-dark); margin-bottom:12px;" id="split-preview-text"></div>
+      <button class="primary-btn" id="split-custom-btn">Save Custom Split</button>
+    </div>
+  </div>
+
+  <!-- MODAL: CURRENT MONEY / SALARY -->
+  <div class="modal-backdrop" id="salary-modal">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">
+        <span>Salary / Current Money</span>
+        <button class="close-x-btn" onclick="closeModal('salary-modal')">
+          <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="field">
+        <label>How much money are you starting this month with?</label>
+        <input type="number" id="salary-input" inputmode="decimal" step="any" placeholder="e.g., 4000" />
+      </div>
+      <button class="primary-btn" id="save-salary-btn">Save Money</button>
+    </div>
+  </div>
+
+  <!-- MODAL: SETTINGS -->
+  <div class="modal-backdrop" id="settings-modal">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">
+        <span>Settings & Security</span>
+        <button class="close-x-btn" onclick="closeModal('settings-modal')">
+          <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="field">
+        <label>Your Name</label>
+        <input type="text" id="set-name" placeholder="Enter your name" />
+      </div>
+      <div class="field">
+        <label>Currency</label>
+        <select id="set-currency">
+          <option value="DH">DH (Moroccan Dirham)</option>
+          <option value="MAD">MAD</option>
+          <option value="$">$ (USD)</option>
+          <option value="€">€ (EUR)</option>
+          <option value="£">£ (GBP)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Current PIN (required only if changing PIN)</label>
+        <input type="password" id="set-old-pin" inputmode="numeric" maxlength="4" placeholder="••••" />
+      </div>
+      <div class="field">
+        <label>New 4-Digit PIN (leave blank to keep current)</label>
+        <input type="password" id="set-new-pin" inputmode="numeric" maxlength="4" placeholder="••••" />
+      </div>
+      <button class="primary-btn" id="save-settings-btn">Save Settings</button>
+      <button class="secondary-btn" id="copy-backup-btn">
+        <svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Copy Backup Code
+      </button>
+      <button class="secondary-btn" id="restore-backup-btn">
+        <svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Restore from Backup Code
+      </button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    const STORAGE_KEY = 'flowbudget_v2_data';
+    const OLD_KEY = 'flowbudget_v1_data';
+    const DEFAULT_DATA = {
+      name: '',
+      profilePhoto: '',
+      theme: 'light',
+      currency: 'DH',
+      pinHash: null,
+      privacy: false,
+      sortBy: 'newest',
+      salary: 0,
+      extraIncomes: [],
+      expenses: [],
+      fixedPayments: [],
+      owedToMe: []
+    };
+
+    const SORT_LABELS = {
+      'newest': 'Newest',
+      'amount-desc': 'Highest',
+      'amount-asc': 'Lowest',
+      'alpha-asc': 'A–Z',
+      'unpaid-first': 'Unpaid'
+    };
+
+    const UI_ICONS = {
+      eye: '<svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
+      eyeOff: '<svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>',
+      moon: '<svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+      sun: '<svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>',
+      wallet: '<svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>',
+      edit: '<svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>',
+      check: '<svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+      split: '<svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3"/><path d="m15 9 6-6"/></svg>',
+      arrowRight: '<svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>',
+      arrowLeft: '<svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>',
+      trash: '<svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+      x: '<svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+      search: '<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+      plus: '<svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+      repeat: '<svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>'
+    };
+
+    const SVG_LIBRARY = {
+      bike:      { label: 'Moto / Bike', bg: 'rgba(232,113,81,0.14)', fg: '#E87151', svg: '<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"/></svg>' },
+      transport: { label: 'Car / Auto',  bg: 'rgba(59,130,246,0.14)', fg: '#3B82F6', svg: '<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"/><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg>' },
+      fuel:      { label: 'Fuel',        bg: 'rgba(245,158,11,0.15)', fg: '#D97706', svg: '<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="22" x2="15" y2="22"/><line x1="4" y1="9" x2="14" y2="9"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2a2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 5"/></svg>' },
+      home:      { label: 'Rent / Home', bg: 'rgba(99,102,241,0.14)', fg: '#6366F1', svg: '<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>' },
+      groceries: { label: 'Groceries',   bg: 'rgba(24,155,99,0.14)',  fg: '#189B63', svg: '<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>' },
+      coffee:    { label: 'Dining',      bg: 'rgba(180,83,9,0.14)',   fg: '#B45309', svg: '<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>' },
+      card:      { label: 'Debt / Loan', bg: 'rgba(139,92,246,0.14)', fg: '#8B5CF6', svg: '<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>' },
+      bank:      { label: 'Bank',        bg: 'rgba(15,118,110,0.14)', fg: '#0F766E', svg: '<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M3 10h18"/><path d="M5 6l7-3 7 3"/><path d="M4 10v11"/><path d="M20 10v11"/><path d="M8 14v3"/><path d="M12 14v3"/><path d="M16 14v3"/></svg>' },
+      phone:     { label: 'Phone / Net', bg: 'rgba(6,182,212,0.14)',  fg: '#0891B2', svg: '<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>' },
+      wifi:      { label: 'WiFi / Fiber',bg: 'rgba(14,165,233,0.14)', fg: '#0284C7', svg: '<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>' },
+      bills:     { label: 'Utilities',   bg: 'rgba(234,179,8,0.16)',  fg: '#CA8A04', svg: '<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>' },
+      insurance: { label: 'Insurance',   bg: 'rgba(37,99,235,0.14)',  fg: '#2563EB', svg: '<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>' },
+      health:    { label: 'Health',      bg: 'rgba(244,63,94,0.14)',  fg: '#F43F5E', svg: '<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>' },
+      person:    { label: 'Person',      bg: 'rgba(100,116,139,0.15)',fg: '#64748B', svg: '<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>' },
+      gift:      { label: 'Gift',        bg: 'rgba(236,72,153,0.14)', fg: '#EC4899', svg: '<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>' },
+      travel:    { label: 'Travel',      bg: 'rgba(14,165,233,0.14)', fg: '#0284C7', svg: '<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>' },
+      tools:     { label: 'Repair',      bg: 'rgba(249,115,22,0.14)', fg: '#EA580C', svg: '<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>' },
+      edu:       { label: 'Study',       bg: 'rgba(168,85,247,0.14)', fg: '#9333EA', svg: '<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>' },
+      work:      { label: 'Work',        bg: 'rgba(71,85,105,0.15)',  fg: '#475569', svg: '<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>' },
+      gym:       { label: 'Gym / Sport', bg: 'rgba(16,185,129,0.14)', fg: '#059669', svg: '<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5l11 11"/><path d="M21 21l-1-1"/><path d="M3 3l1 1"/><path d="M18 22l4-4"/><path d="M2 6l4-4"/><path d="M3 10l7-7"/><path d="M14 21l7-7"/></svg>' },
+      tag:       { label: 'Shopping',    bg: 'rgba(244,114,182,0.15)',fg: '#DB2777', svg: '<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>' },
+      repeat:    { label: 'Fixed / Sub', bg: 'rgba(37,99,235,0.14)',  fg: '#2563EB', svg: '<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>' },
+      receipt:   { label: 'Expense',     bg: 'rgba(148,163,184,0.15)',fg: '#64748B', svg: '<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>' },
+      income:    { label: 'Income',      bg: 'rgba(24,155,99,0.15)',  fg: '#189B63', svg: '<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>' },
+      owed:      { label: 'Owed',        bg: 'rgba(254,203,2,0.18)',  fg: '#B88900', svg: '<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>' }
+    };
+
+    const LEGACY_EMOJI_MAP = {
+      '🛵':'bike','🚕':'transport','⛽':'fuel','🏠':'home','🛒':'groceries',
+      '☕':'coffee','💳':'card','📱':'phone','⚡':'bills','💊':'health',
+      '👤':'person','🎁':'gift','🧾':'receipt','💵':'income','🤝':'owed'
+    };
+
+    const BRAND_LOGOS = {
+      // Moroccan Banks, Microfinance & Credit (group: 'bank')
+      chaabi:     { group: 'bank', label: 'Chaabi / BCP',    short: 'BCP',   bg: 'linear-gradient(135deg,#F36F21,#6B3A1E)', fg: '#FFFFFF' },
+      cih:        { group: 'bank', label: 'CIH Bank',        short: 'CIH',   bg: 'linear-gradient(135deg,#00AEEF,#F15A24)', fg: '#FFFFFF' },
+      attijari:   { group: 'bank', label: 'Attijariwafa',    short: 'AWB',   bg: 'linear-gradient(135deg,#F7941D,#E54D26)', fg: '#FFFFFF' },
+      boa:        { group: 'bank', label: 'Bank of Africa',  short: 'BOA',   bg: 'linear-gradient(135deg,#007A78,#00A896)', fg: '#FFFFFF' },
+      barid:      { group: 'bank', label: 'Al Barid Bank',   short: 'ABB',   bg: 'linear-gradient(135deg,#B8860B,#201E2D)', fg: '#FECB02' },
+      cam:        { group: 'bank', label: 'Crédit Agricole', short: 'CAM',   bg: 'linear-gradient(135deg,#15803D,#16A34A)', fg: '#FFFFFF' },
+      bmci:       { group: 'bank', label: 'BMCI',            short: 'BMCI',  bg: 'linear-gradient(135deg,#005C50,#2A8662)', fg: '#FFFFFF' },
+      sahambank:  { group: 'bank', label: 'Saham Bank',      short: 'SAHAM', bg: 'linear-gradient(135deg,#0F172A,#E11D48)', fg: '#FFFFFF' },
+      cdm:        { group: 'bank', label: 'Crédit du Maroc', short: 'CDM',   bg: 'linear-gradient(135deg,#0284C7,#1E3A8A)', fg: '#FFFFFF' },
+      cfg:        { group: 'bank', label: 'CFG Bank',        short: 'CFG',   bg: 'linear-gradient(135deg,#0F172A,#334155)', fg: '#F8FAFC' },
+      umnia:      { group: 'bank', label: 'Umnia Bank',      short: 'UMNIA', bg: 'linear-gradient(135deg,#059669,#B45309)', fg: '#FFFFFF' },
+      assafa:     { group: 'bank', label: 'Bank Assafa',     short: 'SAFA',  bg: 'linear-gradient(135deg,#0D9488,#0F172A)', fg: '#FECB02' },
+      yousr:      { group: 'bank', label: 'Bank Al Yousr',   short: 'YOUSR', bg: 'linear-gradient(135deg,#166534,#CA8A04)', fg: '#FFFFFF' },
+      alamana:    { group: 'bank', label: 'Al Amana',        short: 'AMANA', bg: 'linear-gradient(135deg,#16A34A,#0284C7)', fg: '#FFFFFF' },
+      attawfiq:   { group: 'bank', label: 'Attawfiq MF',     short: 'TWFQ',  bg: 'linear-gradient(135deg,#D97706,#78350F)', fg: '#FFFFFF' },
+      eqdom:      { group: 'bank', label: 'Eqdom',           short: 'EQD',   bg: 'linear-gradient(135deg,#EE3B45,#B91C1C)', fg: '#FFFFFF' },
+      wafasalaf:  { group: 'bank', label: 'Wafasalaf',       short: 'WSLF',  bg: 'linear-gradient(135deg,#F9DE3A,#EA580C)', fg: '#201E2D' },
+      sofac:      { group: 'bank', label: 'Sofac',           short: 'SOFAC', bg: 'linear-gradient(135deg,#0055A5,#F59E0B)', fg: '#FFFFFF' },
+      salafin:    { group: 'bank', label: 'Salafin',         short: 'SLFN',  bg: 'linear-gradient(135deg,#0B7A75,#E63946)', fg: '#FFFFFF' },
+      sgmb:       { group: 'bank', label: 'SGMB',            short: 'SG',    bg: 'linear-gradient(135deg,#E11D48,#111827)', fg: '#FFFFFF' },
+
+      // Payments, Telecom & Utilities (group: 'pay')
+      cashplus:   { group: 'pay',  label: 'Cash Plus',       short: 'CP+',   bg: 'linear-gradient(135deg,#FFCC00,#FF7A00)', fg: '#201E2D' },
+      wafacash:   { group: 'pay',  label: 'Wafacash',        short: 'WC',    bg: 'linear-gradient(135deg,#F9B233,#D97706)', fg: '#FFFFFF' },
+      damanecash: { group: 'pay',  label: 'Damane Cash',     short: 'DC',    bg: 'linear-gradient(135deg,#047857,#FBBF24)', fg: '#FFFFFF' },
+      chaabicash: { group: 'pay',  label: 'Chaabi Cash',     short: 'CC+',   bg: 'linear-gradient(135deg,#EA580C,#431407)', fg: '#FFFFFF' },
+      baridcash:  { group: 'pay',  label: 'Barid Cash',      short: 'BC',    bg: 'linear-gradient(135deg,#201E2D,#B45309)', fg: '#FECB02' },
+      tasshilat:  { group: 'pay',  label: 'Tasshilat',       short: 'TSHL',  bg: 'linear-gradient(135deg,#0284C7,#F97316)', fg: '#FFFFFF' },
+      iam:        { group: 'pay',  label: 'Maroc Telecom',   short: 'IAM',   bg: 'linear-gradient(135deg,#0EA5E9,#F97316)', fg: '#FFFFFF' },
+      orange:     { group: 'pay',  label: 'Orange',          short: 'ORG',   bg: '#FF7900', fg: '#FFFFFF', slug: 'orange', slugColor: 'ffffff' },
+      inwi:       { group: 'pay',  label: 'Inwi',            short: 'inwi',  bg: 'linear-gradient(135deg,#A21CAF,#7E22CE)', fg: '#FFFFFF' },
+      jawaz:      { group: 'pay',  label: 'Jawaz (ADM)',     short: 'JAWAZ', bg: 'linear-gradient(135deg,#0369A1,#FACC15)', fg: '#FFFFFF' },
+      lydec:      { group: 'pay',  label: 'Lydec / SRM',     short: 'SRM',   bg: 'linear-gradient(135deg,#0284C7,#10B981)', fg: '#FFFFFF' },
+      onee:       { group: 'pay',  label: 'ONEE',            short: 'ONEE',  bg: 'linear-gradient(135deg,#1D4ED8,#F59E0B)', fg: '#FFFFFF' },
+      paypal:     { group: 'pay',  label: 'PayPal',          short: 'PP',    bg: '#003087', fg: '#FFFFFF', slug: 'paypal', slugColor: 'ffffff' },
+      wise:       { group: 'pay',  label: 'Wise',            short: 'WISE',  bg: '#9FE870', fg: '#163300', slug: 'wise', slugColor: '163300' },
+      revolut:    { group: 'pay',  label: 'Revolut',         short: 'REV',   bg: '#191C1F', fg: '#FFFFFF', slug: 'revolut', slugColor: 'ffffff' },
+      visa:       { group: 'pay',  label: 'Visa',            short: 'VISA',  bg: '#1A1F71', fg: '#FFFFFF', slug: 'visa', slugColor: 'ffffff' },
+      mastercard: { group: 'pay',  label: 'Mastercard',      short: 'MC',    bg: '#222222', fg: '#FFFFFF', slug: 'mastercard', slugColor: 'EB001B' },
+      applepay:   { group: 'pay',  label: 'Apple Pay',       short: 'Pay',   bg: '#111111', fg: '#FFFFFF', slug: 'applepay', slugColor: 'ffffff' },
+      googlepay:  { group: 'pay',  label: 'Google Pay',      short: 'GPay',  bg: '#202124', fg: '#FFFFFF', slug: 'googlepay', slugColor: 'ffffff' },
+      cash:       { group: 'pay',  label: 'Cash',            short: 'CASH',  bg: 'linear-gradient(135deg,#189B63,#107A4D)', fg: '#FFFFFF' },
+
+      // Subscriptions & Brands (group: 'svc')
+      netflix:    { group: 'svc',  label: 'Netflix',         short: 'NFX',   bg: '#141414', fg: '#E50914', slug: 'netflix', slugColor: 'E50914' },
+      spotify:    { group: 'svc',  label: 'Spotify',         short: 'SPT',   bg: '#1DB954', fg: '#FFFFFF', slug: 'spotify', slugColor: 'ffffff' },
+      youtube:    { group: 'svc',  label: 'YouTube',         short: 'YT',    bg: '#FF0000', fg: '#FFFFFF', slug: 'youtube', slugColor: 'ffffff' },
+      amazon:     { group: 'svc',  label: 'Amazon',          short: 'AMZ',   bg: '#232F3E', fg: '#FF9900', slug: 'amazon', slugColor: 'FF9900' },
+      uber:       { group: 'svc',  label: 'Uber',            short: 'UBER',  bg: '#000000', fg: '#FFFFFF', slug: 'uber', slugColor: 'ffffff' },
+      glovo:      { group: 'svc',  label: 'Glovo',           short: 'GLV',   bg: '#FFC244', fg: '#00A082' },
+      airbnb:     { group: 'svc',  label: 'Airbnb',          short: 'ABB',   bg: '#FF5A5F', fg: '#FFFFFF', slug: 'airbnb', slugColor: 'ffffff' },
+      nike:       { group: 'svc',  label: 'Nike',            short: 'NIKE',  bg: '#111111', fg: '#FFFFFF', slug: 'nike', slugColor: 'ffffff' },
+      playstation:{ group: 'svc',  label: 'PlayStation',     short: 'PSN',   bg: '#003791', fg: '#FFFFFF', slug: 'playstation', slugColor: 'ffffff' },
+      apple:      { group: 'svc',  label: 'iCloud / Apple',  short: 'APL',   bg: '#1D1D1F', fg: '#FFFFFF', slug: 'apple', slugColor: 'ffffff' },
+      openai:     { group: 'svc',  label: 'ChatGPT',         short: 'AI',    bg: '#10A37F', fg: '#FFFFFF', slug: 'openai', slugColor: 'ffffff' },
+      discord:    { group: 'svc',  label: 'Discord',         short: 'DSC',   bg: '#5865F2', fg: '#FFFFFF', slug: 'discord', slugColor: 'ffffff' }
+    };
+
+    function hashPin(pin) {
+      let h1 = 0xdeadbeef ^ pin.length;
+      let h2 = 0x41c6ce57 ^ pin.length;
+      const salted = 'fb_sec_' + pin + '_2026';
+      for (let i = 0; i < salted.length; i++) {
+        const ch = salted.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+    }
+
+    function loadState() {
+      try {
+        let raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw && localStorage.getItem(OLD_KEY)) {
+          const old = JSON.parse(localStorage.getItem(OLD_KEY));
+          const migrated = {
+            ...structuredClone(DEFAULT_DATA),
+            ...old,
+            pinHash: old.pinChanged && old.pin ? hashPin(old.pin) : null
+          };
+          delete migrated.pin;
+          delete migrated.pinChanged;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+          return migrated;
+        }
+        if (!raw) return structuredClone(DEFAULT_DATA);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_DATA),
+          ...parsed,
+          fixedPayments: Array.isArray(parsed.fixedPayments) ? parsed.fixedPayments : []
+        };
+      } catch {
+        return structuredClone(DEFAULT_DATA);
+      }
+    }
+
+    let state = loadState();
+    let activeTab = 'this';
+    let unpaidOnly = false;
+    let searchQuery = '';
+    let expandedId = null;
+    let selectedMonth = 'this';
+
+    let draftIcons = {
+      exp: { iconType: 'auto', iconValue: '' },
+      fixed: { iconType: 'auto', iconValue: '' },
+      inc: { iconType: 'auto', iconValue: '' },
+      owed: { iconType: 'auto', iconValue: '' }
+    };
+    let currentPickerTarget = 'exp';
+    let currentPhotoTarget = 'exp';
+
+    let pinMode = state.pinHash ? 'unlock' : 'onboard-name';
+    let enteredPin = '';
+    let tempNewPin = '';
+    let onboardCurrency = state.currency || 'DH';
+    let hiddenTimestamp = null;
+
+    function applyTheme() {
+      const t = state.theme === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t);
+      document.getElementById('meta-theme-color').setAttribute('content', t === 'dark' ? '#12111A' : '#F7F5F2');
+      document.getElementById('theme-toggle-btn').innerHTML = t === 'dark' ? UI_ICONS.sun : UI_ICONS.moon;
+    }
+    applyTheme();
+
+    document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      saveState();
+    });
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Storage full — try smaller photos');
+      }
+      render();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function fmt(num) {
+      const n = Math.round((Number(num) || 0) * 100) / 100;
+      const formatted = n.toLocaleString('en-US', { minimumFractionDigits: n % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 });
+      return state.currency === '$' || state.currency === '€' || state.currency === '£'
+        ? `${state.currency}${formatted}`
+        : `${formatted} ${state.currency}`;
+    }
+
+    function matchesSearch(item, q) {
+      if (!q) return true;
+      const needle = q.toLowerCase();
+      const hay = `${item.title || ''} ${item.tag || ''} ${item.note || ''} ${item.date || ''} ${item.amount ?? ''}`.toLowerCase();
+      return hay.includes(needle);
+    }
+
+    function sortItems(items, sortMode, isExpenseList) {
+      const arr = [...items];
+      switch (sortMode) {
+        case 'amount-desc':
+          return arr.sort((a, b) => (Number(b.amount) || 0) - (Number(a.amount) || 0));
+        case 'amount-asc':
+          return arr.sort((a, b) => (Number(a.amount) || 0) - (Number(b.amount) || 0));
+        case 'alpha-asc':
+          return arr.sort((a, b) => (a.title || '').localeCompare(b.title || '', undefined, { sensitivity: 'base' }));
+        case 'unpaid-first':
+          if (!isExpenseList) return arr;
+          return arr.sort((a, b) => Number(!!a.paid) - Number(!!b.paid));
+        case 'newest':
+        default:
+          return arr;
+      }
+    }
+
+    function guessIcon(title) {
+      const t = (title || '').toLowerCase();
+      if (/chaabi\s*cash/.test(t)) return { iconType: 'brand', iconValue: 'chaabicash' };
+      if (/chaabi|bcp|populaire/.test(t)) return { iconType: 'brand', iconValue: 'chaabi' };
+      if (/amana|al\s*amana/.test(t)) return { iconType: 'brand', iconValue: 'alamana' };
+      if (/eqdom/.test(t)) return { iconType: 'brand', iconValue: 'eqdom' };
+      if (/wafasalaf/.test(t)) return { iconType: 'brand', iconValue: 'wafasalaf' };
+      if (/sofac/.test(t)) return { iconType: 'brand', iconValue: 'sofac' };
+      if (/salafin/.test(t)) return { iconType: 'brand', iconValue: 'salafin' };
+      if (/attawfiq|tawfiq/.test(t)) return { iconType: 'brand', iconValue: 'attawfiq' };
+      if (/bmci/.test(t)) return { iconType: 'brand', iconValue: 'bmci' };
+      if (/saham/.test(t)) return { iconType: 'brand', iconValue: 'sahambank' };
+      if (/umnia/.test(t)) return { iconType: 'brand', iconValue: 'umnia' };
+      if (/assafa|safa/.test(t)) return { iconType: 'brand', iconValue: 'assafa' };
+      if (/yousr/.test(t)) return { iconType: 'brand', iconValue: 'yousr' };
+      if (/cih/.test(t)) return { iconType: 'brand', iconValue: 'cih' };
+      if (/attijari/.test(t)) return { iconType: 'brand', iconValue: 'attijari' };
+      if (/boa|bmce|africa/.test(t)) return { iconType: 'brand', iconValue: 'boa' };
+      if (/barid\s*cash/.test(t)) return { iconType: 'brand', iconValue: 'baridcash' };
+      if (/barid/.test(t)) return { iconType: 'brand', iconValue: 'barid' };
+      if (/damane/.test(t)) return { iconType: 'brand', iconValue: 'damanecash' };
+      if (/tasshilat|tashilat/.test(t)) return { iconType: 'brand', iconValue: 'tasshilat' };
+      if (/cash\s*plus/.test(t)) return { iconType: 'brand', iconValue: 'cashplus' };
+      if (/wafacash/.test(t)) return { iconType: 'brand', iconValue: 'wafacash' };
+      if (/jawaz|autoroute|adm/.test(t)) return { iconType: 'brand', iconValue: 'jawaz' };
+      if (/lydec|srm|redal|amend/.test(t)) return { iconType: 'brand', iconValue: 'lydec' };
+      if (/onee/.test(t)) return { iconType: 'brand', iconValue: 'onee' };
+      if (/orange/.test(t)) return { iconType: 'brand', iconValue: 'orange' };
+      if (/inwi/.test(t)) return { iconType: 'brand', iconValue: 'inwi' };
+      if (/iam|maroc\s*tel/.test(t)) return { iconType: 'brand', iconValue: 'iam' };
+      if (/paypal/.test(t)) return { iconType: 'brand', iconValue: 'paypal' };
+      if (/wise/.test(t)) return { iconType: 'brand', iconValue: 'wise' };
+      if (/netflix/.test(t)) return { iconType: 'brand', iconValue: 'netflix' };
+      if (/spotify/.test(t)) return { iconType: 'brand', iconValue: 'spotify' };
+      if (/youtube/.test(t)) return { iconType: 'brand', iconValue: 'youtube' };
+      if (/amazon/.test(t)) return { iconType: 'brand', iconValue: 'amazon' };
+      if (/glovo/.test(t)) return { iconType: 'brand', iconValue: 'glovo' };
+      if (/uber/.test(t)) return { iconType: 'brand', iconValue: 'uber' };
+      if (/bike|moto|scooter|vespa/.test(t)) return { iconType: 'svg', iconValue: 'bike' };
+      if (/car|taxi|bus|train|tram|transport|indrive|careem/.test(t)) return { iconType: 'svg', iconValue: 'transport' };
+      if (/gas|fuel|petrol|diesel/.test(t)) return { iconType: 'svg', iconValue: 'fuel' };
+      if (/debt|loan|credit|installment|traite|credit/.test(t)) return { iconType: 'svg', iconValue: 'card' };
+      if (/bank/.test(t)) return { iconType: 'svg', iconValue: 'bank' };
+      if (/rent|house|home|loyer/.test(t)) return { iconType: 'svg', iconValue: 'home' };
+      if (/wifi|fiber|fibre|internet/.test(t)) return { iconType: 'svg', iconValue: 'wifi' };
+      if (/water|elec|bill/.test(t)) return { iconType: 'svg', iconValue: 'bills' };
+      if (/insur|assur/.test(t)) return { iconType: 'svg', iconValue: 'insurance' };
+      if (/gym|sport|fit/.test(t)) return { iconType: 'svg', iconValue: 'gym' };
+      if (/food|grocer|market/.test(t)) return { iconType: 'svg', iconValue: 'groceries' };
+      if (/coffee|lunch|dinner|eat|cafe/.test(t)) return { iconType: 'svg', iconValue: 'coffee' };
+      if (/phone|mobile|recharge/.test(t)) return { iconType: 'svg', iconValue: 'phone' };
+      if (/health|med|doc|pharm/.test(t)) return { iconType: 'svg', iconValue: 'health' };
+      if (/repair|fix|mechanic/.test(t)) return { iconType: 'svg', iconValue: 'tools' };
+      return { iconType: 'svg', iconValue: 'receipt' };
+    }
+
+    function renderBrandBadge(b) {
+      if (b.slug) {
+        const url = `https://cdn.simpleicons.org/${b.slug}/${b.slugColor || 'ffffff'}`;
+        return `
+          <div class="brand-logo-wrap" style="background:${b.bg}; color:${b.fg};">
+            <img src="${url}" alt="${escapeHtml(b.short)}"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';" />
+            <span class="brand-badge" style="display:none; color:${b.fg};">${escapeHtml(b.short)}</span>
+          </div>`;
+      }
+      return `<div class="brand-badge" style="background:${b.bg}; color:${b.fg};">${escapeHtml(b.short)}</div>`;
+    }
+
+    function renderAvatarInner(iconType, iconValue, fallbackTitle, defaultSvgKey) {
+      let type = iconType || 'auto';
+      let val = iconValue || '';
+
+      if (type === 'emoji') {
+        type = 'svg';
+        val = LEGACY_EMOJI_MAP[val] || defaultSvgKey || 'receipt';
+      }
+      if (type === 'auto') {
+        if (defaultSvgKey && !fallbackTitle) {
+          type = 'svg'; val = defaultSvgKey;
+        } else {
+          const guessed = guessIcon(fallbackTitle);
+          type = guessed.iconType;
+          val = (guessed.iconValue === 'receipt' && defaultSvgKey) ? defaultSvgKey : guessed.iconValue;
+        }
+      }
+      if (type === 'image' && typeof val === 'string' && val.startsWith('data:image/')) {
+        return `<img src="${val}" class="tx-avatar-img" alt="" />`;
+      }
+      if (type === 'url' && typeof val === 'string' && /^https?:\/\//i.test(val)) {
+        return `
+          <div class="brand-logo-wrap" style="background:#FFFFFF; padding:6px;">
+            <img src="${escapeHtml(val)}" alt=""
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';" />
+            <span class="svg-icon-wrap" style="display:none; color:#64748B;">${SVG_LIBRARY.receipt.svg}</span>
+          </div>`;
+      }
+      if (type === 'brand' && BRAND_LOGOS[val]) {
+        return renderBrandBadge(BRAND_LOGOS[val]);
+      }
+      const ic = SVG_LIBRARY[val] || SVG_LIBRARY[defaultSvgKey] || SVG_LIBRARY.receipt;
+      return `<div class="svg-icon-wrap" style="background:${ic.bg}; color:${ic.fg};">${ic.svg}</div>`;
+    }
+
+    function updateDraftPreview(target) {
+      const d = draftIcons[target];
+      const box = document.getElementById(`${target}-icon-preview`);
+      const defaults = { exp: 'receipt', fixed: 'repeat', inc: 'income', owed: 'owed' };
+      box.innerHTML = renderAvatarInner(d.iconType, d.iconValue, '', defaults[target]);
+    }
+
+    function pickRandomFor(target) {
+      const allBrands = Object.keys(BRAND_LOGOS);
+      const allSvgs = Object.keys(SVG_LIBRARY).filter(k => k !== 'receipt' && k !== 'income' && k !== 'owed');
+      if (Math.random() < 0.5) {
+        const key = allBrands[Math.floor(Math.random() * allBrands.length)];
+        draftIcons[target] = { iconType: 'brand', iconValue: key };
+      } else {
+        const key = allSvgs[Math.floor(Math.random() * allSvgs.length)];
+        draftIcons[target] = { iconType: 'svg', iconValue: key };
+      }
+      updateDraftPreview(target);
+    }
+
+    function buildIconPicker(filterText = '') {
+      const q = filterText.trim().toLowerCase();
+      const brandGrid = document.getElementById('brand-grid');
+      const payGrid = document.getElementById('pay-grid');
+      const serviceGrid = document.getElementById('service-grid');
+      const svgGrid = document.getElementById('svg-grid');
+
+      const entries = Object.entries(BRAND_LOGOS).filter(([, b]) => !q || b.label.toLowerCase().includes(q) || b.short.toLowerCase().includes(q));
+      const banks = entries.filter(([, b]) => b.group === 'bank');
+      const pays = entries.filter(([, b]) => b.group === 'pay');
+      const svcs = entries.filter(([, b]) => b.group === 'svc');
+
+      const renderBrandCard = ([key, b]) => `
+        <button type="button" class="picker-item" onclick="selectPickerChoice('brand', '${key}')">
+          <div class="picker-badge-preview">${renderBrandBadge(b)}</div>
+          <span>${escapeHtml(b.label)}</span>
+        </button>`;
+
+      brandGrid.innerHTML = banks.length ? banks.map(renderBrandCard).join('') : `<div style="grid-column:1/-1;font-size:12px;color:var(--muted);">No matching banks / credit</div>`;
+      payGrid.innerHTML = pays.length ? pays.map(renderBrandCard).join('') : `<div style="grid-column:1/-1;font-size:12px;color:var(--muted);">No matching payment / utility apps</div>`;
+      serviceGrid.innerHTML = svcs.length ? svcs.map(renderBrandCard).join('') : `<div style="grid-column:1/-1;font-size:12px;color:var(--muted);">No matching brands</div>`;
+
+      const svgEntries = Object.entries(SVG_LIBRARY)
+        .filter(([k]) => !['receipt','income','owed'].includes(k))
+        .filter(([, ic]) => !q || ic.label.toLowerCase().includes(q));
+
+      svgGrid.innerHTML = svgEntries.map(([key, ic]) => `
+        <button type="button" class="picker-item" onclick="selectPickerChoice('svg', '${key}')">
+          <div class="picker-badge-preview">
+            <div class="svg-icon-wrap" style="background:${ic.bg}; color:${ic.fg};">${ic.svg}</div>
+          </div>
+          <span>${escapeHtml(ic.label)}</span>
+        </button>`).join('');
+    }
+    buildIconPicker();
+
+    function runLogoApiSearch() {
+      const raw = document.getElementById('logo-search-input').value.trim();
+      const wrap = document.getElementById('api-results-wrap');
+      const grid = document.getElementById('api-results-grid');
+      if (!raw) {
+        wrap.style.display = 'none';
+        return;
+      }
+
+      const candidates = [];
+      if (/^https?:\/\//i.test(raw)) {
+        candidates.push({ label: 'Custom URL', url: raw });
+      } else {
+        const cleanSlug = raw.toLowerCase().replace(/^www\./, '').replace(/\.[a-z]{2,}$/, '').replace(/[^a-z0-9]/g, '');
+        const domain = raw.includes('.') ? raw.toLowerCase().replace(/^https?:\/\//, '').split('/')[0] : `${cleanSlug}.com`;
+
+        if (cleanSlug) {
+          candidates.push({ label: 'Vector Brand', url: `https://cdn.simpleicons.org/${cleanSlug}` });
+        }
+        candidates.push({ label: `${domain} (HD)`, url: `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=128` });
+        candidates.push({ label: `${domain} (Alt)`, url: `https://icons.duckduckgo.com/ip3/${encodeURIComponent(domain)}.ico` });
+      }
+
+      wrap.style.display = 'block';
+      grid.innerHTML = candidates.map((c, idx) => `
+        <button type="button" class="picker-item" data-api-url="${escapeHtml(c.url)}" id="api-cand-${idx}">
+          <div class="picker-badge-preview" style="background:#FFFFFF; padding:5px;">
+            <img src="${escapeHtml(c.url)}" style="width:100%;height:100%;object-fit:contain;"
+              onerror="document.getElementById('api-cand-${idx}').style.display='none';" />
+          </div>
+          <span>${escapeHtml(c.label)}</span>
+        </button>
+      `).join('');
+
+      grid.querySelectorAll('.picker-item[data-api-url]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectPickerChoice('url', btn.dataset.apiUrl);
+        });
+      });
+    }
+
+    const logoSearchInput = document.getElementById('logo-search-input');
+    logoSearchInput.addEventListener('input', (e) => {
+      buildIconPicker(e.target.value);
+    });
+    logoSearchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); runLogoApiSearch(); }
+    });
+    document.getElementById('logo-api-search-btn').addEventListener('click', runLogoApiSearch);
+
+    function openIconPicker(target) {
+      currentPickerTarget = target;
+      logoSearchInput.value = '';
+      document.getElementById('api-results-wrap').style.display = 'none';
+      buildIconPicker('');
+      openModal('icon-picker-modal');
+    }
+
+    function selectPickerChoice(type, value) {
+      draftIcons[currentPickerTarget] = { iconType: type, iconValue: value };
+      updateDraftPreview(currentPickerTarget);
+      closeModal('icon-picker-modal');
+    }
+
+    document.getElementById('picker-random-btn').addEventListener('click', () => {
+      pickRandomFor(currentPickerTarget);
+      closeModal('icon-picker-modal');
+    });
+    document.getElementById('picker-upload-btn').addEventListener('click', () => {
+      closeModal('icon-picker-modal');
+      triggerPhotoUpload(currentPickerTarget);
+    });
+
+    function compressImageFile(file, size = 112, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, size, size);
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    const photoInput = document.getElementById('hidden-photo-input');
+    function triggerPhotoUpload(target) {
+      currentPhotoTarget = target;
+      photoInput.value = '';
+      photoInput.click();
+    }
+
+    photoInput.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const dataUrl = await compressImageFile(file);
+        if (currentPhotoTarget === 'profile') {
+          state.profilePhoto = dataUrl;
+          updateProfilePhotoPreview();
+          saveState();
+          showToast('Profile photo updated');
+        } else {
+          draftIcons[currentPhotoTarget] = { iconType: 'image', iconValue: dataUrl };
+          updateDraftPreview(currentPhotoTarget);
+          showToast('Photo / logo attached');
+        }
+      } catch {
+        showToast('Could not read that image');
+      }
+    });
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2300);
+    }
+
+    const pinScreen = document.getElementById('pin-screen');
+    const onboardBox = document.getElementById('onboard-box');
+    const keypadBox = document.getElementById('keypad-box');
+
+    function syncPinScreenUI() {
+      const titleEl = document.getElementById('pin-screen-title');
+      const subEl = document.getElementById('pin-status-text');
+      const leftBtn = document.getElementById('pin-left-btn');
+      const hintEl = document.getElementById('pin-hint');
+
+      if (pinMode === 'onboard-name') {
+        onboardBox.style.display = 'block';
+        keypadBox.style.display = 'none';
+        titleEl.textContent = 'Welcome to FlowBudget';
+        subEl.textContent = 'Personalize your private tracker';
+        document.getElementById('onboard-name').value = state.name || '';
+        document.getElementById('onboard-salary').value = state.salary || '';
+      } else {
+        onboardBox.style.display = 'none';
+        keypadBox.style.display = 'flex';
+        if (pinMode === 'create-pin') {
+          titleEl.textContent = 'Create Your PIN';
+          subEl.textContent = 'Choose a private 4-digit PIN';
+          leftBtn.textContent = 'Back';
+          hintEl.textContent = 'No default PIN — only your new PIN unlocks the app.';
+        } else if (pinMode === 'confirm-pin') {
+          titleEl.textContent = 'Confirm Your PIN';
+          subEl.textContent = 'Enter the same 4 digits again';
+          leftBtn.textContent = 'Reset';
+          hintEl.textContent = 'Double-check so you never get locked out.';
+        } else {
+          titleEl.textContent = state.name ? `Hi, ${state.name}` : 'FlowBudget';
+          subEl.textContent = 'Enter your 4-digit PIN';
+          leftBtn.textContent = 'Clear';
+          hintEl.textContent = 'Protected with your personal PIN';
+        }
+      }
+      updatePinDots();
+    }
+
+    document.querySelectorAll('#onboard-currencies .cur-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        onboardCurrency = btn.dataset.cur;
+        document.querySelectorAll('#onboard-currencies .cur-pill').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    document.getElementById('onboard-next-btn').addEventListener('click', () => {
+      const enteredName = document.getElementById('onboard-name').value.trim();
+      if (!enteredName) {
+        showToast('Please enter your name');
+        document.getElementById('onboard-name').focus();
+        return;
+      }
+      const startSal = parseFloat(document.getElementById('onboard-salary').value);
+      state.name = enteredName;
+      state.currency = onboardCurrency;
+      if (!isNaN(startSal) && startSal >= 0) {
+        state.salary = Math.round(startSal * 100) / 100;
+      }
+      pinMode = 'create-pin';
+      enteredPin = '';
+      syncPinScreenUI();
+    });
+
+    function updatePinDots() {
+      const dots = document.querySelectorAll('.pin-dot');
+      dots.forEach((d, i) => d.classList.toggle('filled', i < enteredPin.length));
+    }
+
+    function shakeDots(newMessage) {
+      const dotsEl = document.getElementById('pin-dots');
+      dotsEl.classList.add('shake');
+      document.getElementById('pin-status-text').textContent = newMessage;
+      setTimeout(() => {
+        dotsEl.classList.remove('shake');
+        enteredPin = '';
+        updatePinDots();
+      }, 420);
+    }
+
+    document.querySelectorAll('.key-btn[data-key]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (enteredPin.length >= 4) return;
+        enteredPin += btn.dataset.key;
+        updatePinDots();
+        if (enteredPin.length < 4) return;
+
+        if (pinMode === 'create-pin') {
+          tempNewPin = enteredPin;
+          setTimeout(() => {
+            enteredPin = '';
+            pinMode = 'confirm-pin';
+            syncPinScreenUI();
+          }, 150);
+        } else if (pinMode === 'confirm-pin') {
+          if (enteredPin === tempNewPin) {
+            state.pinHash = hashPin(enteredPin);
+            tempNewPin = '';
+            enteredPin = '';
+            pinMode = 'unlock';
+            saveState();
+            setTimeout(() => {
+              pinScreen.classList.add('hidden');
+              syncPinScreenUI();
+              showToast('Your PIN is set');
+            }, 150);
+          } else {
+            tempNewPin = '';
+            shakeDots("PINs didn't match — try creating again");
+            setTimeout(() => {
+              pinMode = 'create-pin';
+              syncPinScreenUI();
+            }, 460);
+          }
+        } else {
+          if (hashPin(enteredPin) === state.pinHash) {
+            setTimeout(() => {
+              pinScreen.classList.add('hidden');
+              enteredPin = '';
+              updatePinDots();
+            }, 120);
+          } else {
+            shakeDots('Wrong PIN — try again');
+          }
+        }
+      });
+    });
+
+    document.getElementById('pin-back').addEventListener('click', () => {
+      enteredPin = enteredPin.slice(0, -1);
+      updatePinDots();
+    });
+
+    document.getElementById('pin-left-btn').addEventListener('click', () => {
+      enteredPin = '';
+      if (pinMode === 'create-pin') {
+        pinMode = 'onboard-name';
+      } else if (pinMode === 'confirm-pin') {
+        tempNewPin = '';
+        pinMode = 'create-pin';
+      }
+      syncPinScreenUI();
+    });
+
+    function lockAppNow() {
+      if (!state.pinHash) return;
+      enteredPin = '';
+      pinMode = 'unlock';
+      syncPinScreenUI();
+      pinScreen.classList.remove('hidden');
+    }
+
+    document.getElementById('lock-btn').addEventListener('click', lockAppNow);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        hiddenTimestamp = Date.now();
+      } else if (hiddenTimestamp && Date.now() - hiddenTimestamp > 60000) {
+        lockAppNow();
+      }
+    });
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    document.querySelectorAll('.modal-backdrop').forEach(bg => {
+      bg.addEventListener('click', (e) => { if (e.target === bg) bg.classList.remove('open'); });
+    });
+
+    function updateProfilePhotoPreview() {
+      const box = document.getElementById('profile-photo-preview');
+      if (state.profilePhoto && state.profilePhoto.startsWith('data:image/')) {
+        box.innerHTML = `<img src="${state.profilePhoto}" class="tx-avatar-img" alt="" />`;
+      } else {
+        box.innerHTML = `<span style="font-weight:800;font-size:18px;">${escapeHtml((state.name || 'M')[0].toUpperCase())}</span>`;
+      }
+    }
+
+    document.getElementById('edit-name-top-btn').addEventListener('click', () => {
+      const inp = document.getElementById('quick-name-input');
+      inp.value = state.name || '';
+      updateProfilePhotoPreview();
+      openModal('name-modal');
+    });
+
+    document.getElementById('upload-profile-photo-btn').addEventListener('click', () => triggerPhotoUpload('profile'));
+    document.getElementById('clear-profile-photo-btn').addEventListener('click', () => {
+      state.profilePhoto = '';
+      updateProfilePhotoPreview();
+      saveState();
+      showToast('Profile photo removed');
+    });
+
+    document.getElementById('save-quick-name-btn').addEventListener('click', () => {
+      const newName = document.getElementById('quick-name-input').value.trim();
+      if (!newName) { showToast('Please enter a name'); return; }
+      state.name = newName;
+      saveState();
+      closeModal('name-modal');
+      showToast('Profile updated');
+    });
+
+    document.getElementById('privacy-toggle').addEventListener('click', () => {
+      state.privacy = !state.privacy;
+      saveState();
+    });
+
+    // Top Search & Sort Listeners
+    const topSearchInput = document.getElementById('top-search-input');
+    const topSearchClear = document.getElementById('top-search-clear');
+    const sortSelect = document.getElementById('sort-select');
+
+    topSearchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      expandedId = null;
+      render();
+    });
+
+    topSearchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        topSearchInput.blur();
+      }
+    });
+
+    topSearchClear.addEventListener('click', () => {
+      searchQuery = '';
+      topSearchInput.value = '';
+      expandedId = null;
+      render();
+      topSearchInput.focus();
+    });
+
+    sortSelect.addEventListener('change', (e) => {
+      state.sortBy = e.target.value;
+      saveState();
+      showToast(`Sorted by ${SORT_LABELS[state.sortBy] || 'Newest'}`);
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.tab;
+        expandedId = null;
+        render();
+      });
+    });
+
+    document.getElementById('filter-unpaid-btn').addEventListener('click', () => {
+      unpaidOnly = !unpaidOnly;
+      render();
+    });
+
+    function openSalaryModal() {
+      const inp = document.getElementById('salary-input');
+      inp.value = state.salary || '';
+      openModal('salary-modal');
+      setTimeout(() => inp.focus(), 180);
+    }
+
+    document.getElementById('edit-salary-card').addEventListener('click', openSalaryModal);
+    document.getElementById('hero-set-money-btn').addEventListener('click', openSalaryModal);
+
+    function saveSalaryAction() {
+      state.salary = Math.max(0, Math.round((parseFloat(document.getElementById('salary-input').value) || 0) * 100) / 100);
+      saveState();
+      closeModal('salary-modal');
+      showToast('Starting money updated');
+    }
+    document.getElementById('save-salary-btn').addEventListener('click', saveSalaryAction);
+    document.getElementById('salary-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') saveSalaryAction();
+    });
+
+    document.getElementById('month-this-btn').addEventListener('click', () => setMonthChoice('this'));
+    document.getElementById('month-next-btn').addEventListener('click', () => setMonthChoice('next'));
+    function setMonthChoice(m) {
+      selectedMonth = m;
+      document.getElementById('month-this-btn').classList.toggle('active', m === 'this');
+      document.getElementById('month-next-btn').classList.toggle('active', m === 'next');
+    }
+
+    document.getElementById('btn-add-expense').addEventListener('click', () => {
+      document.getElementById('expense-modal-title').textContent = 'Add Expense';
+      document.getElementById('exp-id').value = '';
+      document.getElementById('exp-title').value = '';
+      document.getElementById('exp-amount').value = '';
+      draftIcons.exp = { iconType: 'auto', iconValue: '' };
+      updateDraftPreview('exp');
+      setMonthChoice(activeTab === 'next' ? 'next' : 'this');
+      openModal('expense-modal');
+      setTimeout(() => document.getElementById('exp-title').focus(), 180);
+    });
+
+    document.getElementById('save-expense-btn').addEventListener('click', () => {
+      const id = document.getElementById('exp-id').value;
+      const title = document.getElementById('exp-title').value.trim();
+      const amount = parseFloat(document.getElementById('exp-amount').value);
+      if (!title || isNaN(amount) || amount <= 0) {
+        showToast('Enter a title and valid amount');
+        return;
+      }
+      if (id) {
+        const item = state.expenses.find(e => e.id === id);
+        if (item) {
+          item.title = title;
+          item.amount = Math.round(amount * 100) / 100;
+          item.month = selectedMonth;
+          item.iconType = draftIcons.exp.iconType;
+          item.iconValue = draftIcons.exp.iconValue;
+        }
+      } else {
+        state.expenses.unshift({
+          id: 'e_' + Date.now() + Math.random().toString(36).slice(2, 6),
+          title,
+          amount: Math.round(amount * 100) / 100,
+          month: selectedMonth,
+          paid: false,
+          tag: '',
+          iconType: draftIcons.exp.iconType,
+          iconValue: draftIcons.exp.iconValue,
+          date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+        });
+      }
+      saveState();
+      closeModal('expense-modal');
+      showToast(selectedMonth === 'next' ? 'Scheduled for Next Month' : 'Expense added');
+    });
+
+    // FIXED MONTHLY PAYMENTS LOGIC
+    function createExpenseFromFixed(fixedObj) {
+      return {
+        id: 'e_' + Date.now() + Math.random().toString(36).slice(2, 6),
+        fixedId: fixedObj.id,
+        title: fixedObj.title,
+        amount: Math.round(fixedObj.amount * 100) / 100,
+        month: 'this',
+        paid: !!fixedObj.autoPaid,
+        tag: fixedObj.autoPaid ? 'Fixed • Auto' : 'Fixed',
+        iconType: fixedObj.iconType || 'auto',
+        iconValue: fixedObj.iconValue || '',
+        date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+      };
+    }
+
+    function openFixedModal(id = null) {
+      const item = id ? state.fixedPayments.find(f => f.id === id) : null;
+      document.getElementById('fixed-modal-title').textContent = item ? 'Edit Fixed Payment' : 'Add Fixed Payment';
+      document.getElementById('fixed-id').value = item ? item.id : '';
+      document.getElementById('fixed-title').value = item ? item.title : '';
+      document.getElementById('fixed-amount').value = item ? item.amount : '';
+      document.getElementById('fixed-note').value = item ? (item.note || '') : '';
+      document.getElementById('fixed-enabled-chk').checked = item ? !!item.enabled : true;
+      document.getElementById('fixed-autopaid-chk').checked = item ? !!item.autoPaid : false;
+
+      const addNowRow = document.getElementById('fixed-add-now-row');
+      if (item) {
+        addNowRow.style.display = 'none';
+      } else {
+        addNowRow.style.display = 'flex';
+        document.getElementById('fixed-addnow-chk').checked = true;
+      }
+
+      draftIcons.fixed = item
+        ? { iconType: item.iconType || 'auto', iconValue: item.iconValue || '' }
+        : { iconType: 'auto', iconValue: '' };
+      updateDraftPreview('fixed');
+      openModal('fixed-modal');
+      setTimeout(() => document.getElementById('fixed-title').focus(), 180);
+    }
+
+    document.getElementById('save-fixed-btn').addEventListener('click', () => {
+      const id = document.getElementById('fixed-id').value;
+      const title = document.getElementById('fixed-title').value.trim();
+      const amount = parseFloat(document.getElementById('fixed-amount').value);
+      const note = document.getElementById('fixed-note').value.trim();
+      const enabled = document.getElementById('fixed-enabled-chk').checked;
+      const autoPaid = document.getElementById('fixed-autopaid-chk').checked;
+      const addNow = document.getElementById('fixed-addnow-chk').checked;
+
+      if (!title || isNaN(amount) || amount <= 0) {
+        showToast('Enter a title and valid amount');
+        return;
+      }
+
+      const cleanAmount = Math.round(amount * 100) / 100;
+
+      if (id) {
+        const existing = state.fixedPayments.find(f => f.id === id);
+        if (existing) {
+          existing.title = title;
+          existing.amount = cleanAmount;
+          existing.note = note;
+          existing.enabled = enabled;
+          existing.autoPaid = autoPaid;
+          existing.iconType = draftIcons.fixed.iconType;
+          existing.iconValue = draftIcons.fixed.iconValue;
+        }
+        showToast('Fixed payment updated');
+      } else {
+        const newFixed = {
+          id: 'f_' + Date.now() + Math.random().toString(36).slice(2, 6),
+          title,
+          amount: cleanAmount,
+          note,
+          enabled,
+          autoPaid,
+          iconType: draftIcons.fixed.iconType,
+          iconValue: draftIcons.fixed.iconValue
+        };
+        state.fixedPayments.unshift(newFixed);
+        if (addNow) {
+          state.expenses.unshift(createExpenseFromFixed(newFixed));
+          showToast('Saved & deducted from This Month');
+        } else {
+          showToast('Fixed payment saved');
+        }
+      }
+      saveState();
+      closeModal('fixed-modal');
+    });
+
+    function toggleFixedEnabled(id, e) {
+      e.stopPropagation();
+      const f = state.fixedPayments.find(x => x.id === id);
+      if (!f) return;
+      f.enabled = !f.enabled;
+      saveState();
+      showToast(f.enabled ? 'Monthly auto-deduct ON' : 'Monthly auto-deduct OFF');
+    }
+
+    function addFixedToThisMonth(id, e) {
+      if (e) e.stopPropagation();
+      const f = state.fixedPayments.find(x => x.id === id);
+      if (!f) return;
+      const already = state.expenses.some(x => x.month === 'this' && x.fixedId === f.id);
+      if (already) {
+        showToast('Already in This Month');
+        return;
+      }
+      state.expenses.unshift(createExpenseFromFixed(f));
+      saveState();
+      showToast(`Added ${f.title} to This Month`);
+    }
+
+    function removeFixedFromThisMonth(id, e) {
+      if (e) e.stopPropagation();
+      const matching = state.expenses.find(x => x.month === 'this' && x.fixedId === id);
+      if (!matching) return;
+      if (matching.paid && !confirm(`"${matching.title}" is already marked Paid this month. Remove it from This Month?`)) {
+        return;
+      }
+      state.expenses = state.expenses.filter(x => !(x.month === 'this' && x.fixedId === id));
+      saveState();
+      showToast('Skipped for This Month');
+    }
+
+    function syncAllFixedToThisMonth() {
+      const activeFixed = state.fixedPayments.filter(f => f.enabled);
+      if (activeFixed.length === 0) {
+        showToast('Turn ON at least one fixed payment first');
+        return;
+      }
+      let addedCount = 0;
+      for (let i = activeFixed.length - 1; i >= 0; i--) {
+        const f = activeFixed[i];
+        const exists = state.expenses.some(e => e.month === 'this' && e.fixedId === f.id);
+        if (!exists) {
+          state.expenses.unshift(createExpenseFromFixed(f));
+          addedCount++;
+        }
+      }
+      if (addedCount > 0) {
+        saveState();
+        showToast(`Added ${addedCount} fixed bill${addedCount > 1 ? 's' : ''} to This Month`);
+      } else {
+        showToast('All active fixed bills are already in This Month');
+      }
+    }
+
+    function deleteFixed(id) {
+      state.fixedPayments = state.fixedPayments.filter(f => f.id !== id);
+      expandedId = null;
+      saveState();
+      showToast('Fixed payment deleted');
+    }
+
+    document.getElementById('btn-add-income').addEventListener('click', () => {
+      document.getElementById('inc-title').value = '';
+      document.getElementById('inc-amount').value = '';
+      draftIcons.inc = { iconType: 'auto', iconValue: '' };
+      updateDraftPreview('inc');
+      openModal('income-modal');
+      setTimeout(() => document.getElementById('inc-title').focus(), 180);
+    });
+    document.getElementById('save-income-btn').addEventListener('click', () => {
+      const title = document.getElementById('inc-title').value.trim() || 'Extra Income';
+      const amount = parseFloat(document.getElementById('inc-amount').value);
+      if (isNaN(amount) || amount <= 0) { showToast('Enter a valid amount'); return; }
+      state.extraIncomes.unshift({
+        id: 'i_' + Date.now(),
+        title,
+        amount: Math.round(amount * 100) / 100,
+        iconType: draftIcons.inc.iconType,
+        iconValue: draftIcons.inc.iconValue,
+        date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+      });
+      saveState();
+      closeModal('income-modal');
+      showToast('Income added');
+    });
+
+    document.getElementById('btn-add-owed').addEventListener('click', () => {
+      document.getElementById('owed-title').value = '';
+      document.getElementById('owed-amount').value = '';
+      draftIcons.owed = { iconType: 'auto', iconValue: '' };
+      updateDraftPreview('owed');
+      openModal('owed-modal');
+      setTimeout(() => document.getElementById('owed-title').focus(), 180);
+    });
+    document.getElementById('save-owed-btn').addEventListener('click', () => {
+      const title = document.getElementById('owed-title').value.trim();
+      const amount = parseFloat(document.getElementById('owed-amount').value);
+      if (!title || isNaN(amount) || amount <= 0) { showToast('Enter who & amount'); return; }
+      state.owedToMe.unshift({
+        id: 'o_' + Date.now(),
+        title,
+        amount: Math.round(amount * 100) / 100,
+        iconType: draftIcons.owed.iconType,
+        iconValue: draftIcons.owed.iconValue,
+        date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+      });
+      activeTab = 'owed';
+      saveState();
+      closeModal('owed-modal');
+      showToast('Saved to Owed to Me');
+    });
+
+    document.getElementById('btn-new-month').addEventListener('click', () => {
+      const nextCount = state.expenses.filter(e => e.month === 'next').length;
+      const activeFixed = state.fixedPayments.filter(f => f.enabled);
+      const fixedSum = activeFixed.reduce((s, f) => s + f.amount, 0);
+      const msg =
+        `Start a fresh month?\n\n` +
+        `• Clears This Month's expenses & extra income\n` +
+        `• Moves ${nextCount} Next Month item(s) into This Month\n` +
+        `• Auto-deducts ${activeFixed.length} active Fixed Payment(s) (${fmt(fixedSum)})\n` +
+        `• Keeps your Salary (${fmt(state.salary)})`;
+      if (!confirm(msg)) return;
+
+      const movedNext = state.expenses
+        .filter(e => e.month === 'next')
+        .map(e => ({ ...e, month: 'this', paid: false, tag: e.tag === 'Split 2/2' ? 'From last month' : '' }));
+
+      const generatedFixed = activeFixed.map(f => createExpenseFromFixed(f));
+
+      state.expenses = [...generatedFixed, ...movedNext];
+      state.extraIncomes = [];
+      activeTab = 'this';
+      expandedId = null;
+      saveState();
+      showToast(activeFixed.length > 0 ? `New month started • ${activeFixed.length} fixed bills added` : 'Welcome to the new month');
+    });
+
+    let splittingItem = null;
+    function openSplitModal(id) {
+      const item = state.expenses.find(e => e.id === id);
+      if (!item) return;
+      splittingItem = item;
+      document.getElementById('split-exp-id').value = id;
+      document.getElementById('split-exp-name').textContent = item.title;
+      document.getElementById('split-exp-total').textContent = fmt(item.amount);
+      const half = Math.round((item.amount / 2) * 100) / 100;
+      document.getElementById('split-now-input').value = half;
+      updateSplitPreview();
+      openModal('split-modal');
+    }
+
+    function updateSplitPreview() {
+      if (!splittingItem) return;
+      const now = parseFloat(document.getElementById('split-now-input').value) || 0;
+      const later = Math.round((splittingItem.amount - now) * 100) / 100;
+      const prev = document.getElementById('split-preview-text');
+      if (now > 0 && later > 0) {
+        prev.textContent = `This Month: ${fmt(now)}  →  Next Month: ${fmt(later)}`;
+      } else {
+        prev.textContent = `Enter an amount smaller than ${fmt(splittingItem.amount)}`;
+      }
+    }
+    document.getElementById('split-now-input').addEventListener('input', updateSplitPreview);
+
+    function executeSplit(nowAmount) {
+      if (!splittingItem) return;
+      const laterAmount = Math.round((splittingItem.amount - nowAmount) * 100) / 100;
+      if (nowAmount <= 0 || laterAmount <= 0) {
+        showToast('Both halves must be greater than 0');
+        return;
+      }
+      splittingItem.amount = Math.round(nowAmount * 100) / 100;
+      splittingItem.month = 'this';
+      splittingItem.tag = 'Half 1/2';
+      state.expenses.unshift({
+        id: 'e_' + Date.now() + Math.random().toString(36).slice(2, 5),
+        title: splittingItem.title,
+        amount: laterAmount,
+        month: 'next',
+        paid: false,
+        tag: 'Split 2/2',
+        iconType: splittingItem.iconType || 'auto',
+        iconValue: splittingItem.iconValue || '',
+        date: splittingItem.date
+      });
+      expandedId = null;
+      saveState();
+      closeModal('split-modal');
+      showToast('Split across This & Next Month');
+    }
+
+    document.getElementById('split-5050-btn').addEventListener('click', () => {
+      if (!splittingItem) return;
+      executeSplit(Math.round((splittingItem.amount / 2) * 100) / 100);
+    });
+    document.getElementById('split-custom-btn').addEventListener('click', () => {
+      executeSplit(parseFloat(document.getElementById('split-now-input').value) || 0);
+    });
+
+    document.getElementById('settings-btn').addEventListener('click', () => {
+      document.getElementById('set-name').value = state.name || '';
+      document.getElementById('set-currency').value = state.currency;
+      document.getElementById('set-old-pin').value = '';
+      document.getElementById('set-new-pin').value = '';
+      openModal('settings-modal');
+    });
+
+    document.getElementById('save-settings-btn').addEventListener('click', () => {
+      const name = document.getElementById('set-name').value.trim();
+      if (!name) { showToast('Name cannot be empty'); return; }
+      const cur = document.getElementById('set-currency').value;
+      const oldPin = document.getElementById('set-old-pin').value.trim();
+      const newPin = document.getElementById('set-new-pin').value.trim();
+
+      if (newPin || oldPin) {
+        if (hashPin(oldPin) !== state.pinHash) {
+          showToast('Current PIN is incorrect');
+          return;
+        }
+        if (!/^\d{4}$/.test(newPin)) {
+          showToast('New PIN must be 4 digits');
+          return;
+        }
+        state.pinHash = hashPin(newPin);
+      }
+
+      state.name = name;
+      state.currency = cur;
+      saveState();
+      closeModal('settings-modal');
+      showToast('Settings saved');
+    });
+
+    document.getElementById('copy-backup-btn').addEventListener('click', async () => {
+      const code = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+      try {
+        await navigator.clipboard.writeText(code);
+        showToast('Backup code copied');
+      } catch {
+        prompt('Copy this backup code and save it in Notes:', code);
+      }
+    });
+
+    document.getElementById('restore-backup-btn').addEventListener('click', () => {
+      const code = prompt('Paste your FlowBudget backup code here:');
+      if (!code) return;
+      try {
+        const parsed = JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
+        if (!parsed || typeof parsed !== 'object') throw new Error();
+        state = {
+          ...structuredClone(DEFAULT_DATA),
+          ...parsed,
+          fixedPayments: Array.isArray(parsed.fixedPayments) ? parsed.fixedPayments : []
+        };
+        applyTheme();
+        saveState();
+        closeModal('settings-modal');
+        showToast('Data restored');
+      } catch {
+        showToast('Invalid backup code');
+      }
+    });
+
+    function togglePaid(id, e) {
+      e.stopPropagation();
+      const item = state.expenses.find(x => x.id === id);
+      if (item) {
+        item.paid = !item.paid;
+        saveState();
+      }
+    }
+
+    function toggleExpand(id) {
+      expandedId = expandedId === id ? null : id;
+      render();
+    }
+
+    function moveMonth(id, targetMonth) {
+      const item = state.expenses.find(x => x.id === id);
+      if (item) {
+        item.month = targetMonth;
+        if (targetMonth === 'next') {
+          item.paid = false;
+          item.tag = 'Deferred';
+        } else {
+          item.tag = '';
+        }
+        expandedId = null;
+        saveState();
+        showToast(targetMonth === 'next' ? 'Deferred to Next Month' : 'Moved to This Month');
+      }
+    }
+
+    function editExpense(id) {
+      const item = state.expenses.find(x => x.id === id);
+      if (!item) return;
+      document.getElementById('expense-modal-title').textContent = 'Edit Expense';
+      document.getElementById('exp-id').value = item.id;
+      document.getElementById('exp-title').value = item.title;
+      document.getElementById('exp-amount').value = item.amount;
+      draftIcons.exp = { iconType: item.iconType || 'auto', iconValue: item.iconValue || '' };
+      updateDraftPreview('exp');
+      setMonthChoice(item.month);
+      openModal('expense-modal');
+    }
+
+    function deleteExpense(id) {
+      state.expenses = state.expenses.filter(x => x.id !== id);
+      saveState();
+      showToast('Deleted');
+    }
+
+    function deleteIncome(id) {
+      state.extraIncomes = state.extraIncomes.filter(x => x.id !== id);
+      saveState();
+      showToast('Removed income');
+    }
+
+    function settleOwed(id, addToIncome) {
+      const item = state.owedToMe.find(x => x.id === id);
+      if (!item) return;
+      state.owedToMe = state.owedToMe.filter(x => x.id !== id);
+      if (addToIncome) {
+        state.extraIncomes.unshift({
+          id: 'i_' + Date.now(),
+          title: `Paid back: ${item.title}`,
+          amount: item.amount,
+          iconType: item.iconType || 'auto',
+          iconValue: item.iconValue || '',
+          date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+        });
+        showToast(`Added ${fmt(item.amount)} to Income`);
+      } else {
+        showToast('Marked settled');
+      }
+      saveState();
+    }
+
+    function render() {
+      const displayName = state.name || 'My Budget';
+      const hr = new Date().getHours();
+      document.getElementById('greeting-time').textContent =
+        hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
+      document.getElementById('display-name').textContent = displayName;
+
+      const avatarEl = document.getElementById('avatar-badge');
+      if (state.profilePhoto && state.profilePhoto.startsWith('data:image/')) {
+        avatarEl.innerHTML = `<img src="${state.profilePhoto}" alt="" />`;
+      } else {
+        avatarEl.textContent = displayName[0].toUpperCase();
+      }
+
+      const q = searchQuery.trim();
+      const isSearching = q.length > 0;
+      const appShell = document.getElementById('app-shell');
+      appShell.classList.toggle('privacy-active', !!state.privacy);
+      appShell.classList.toggle('is-searching', isSearching);
+      document.getElementById('privacy-toggle').innerHTML = state.privacy ? UI_ICONS.eyeOff : UI_ICONS.eye;
+
+      // Sync top search & sort UI
+      topSearchClear.classList.toggle('visible', searchQuery.length > 0);
+      const sortMode = state.sortBy || 'newest';
+      sortSelect.value = sortMode;
+      document.getElementById('sort-label').textContent = SORT_LABELS[sortMode] || 'Newest';
+      document.getElementById('sort-pill').classList.toggle('is-custom', sortMode !== 'newest');
+
+      const extraTotal = state.extraIncomes.reduce((s, i) => s + i.amount, 0);
+      const totalIncome = state.salary + extraTotal;
+
+      const thisExp = state.expenses.filter(e => e.month === 'this');
+      const nextExp = state.expenses.filter(e => e.month === 'next');
+
+      const thisTotal = thisExp.reduce((s, e) => s + e.amount, 0);
+      const thisPaid = thisExp.filter(e => e.paid).reduce((s, e) => s + e.amount, 0);
+      const thisUnpaid = Math.round((thisTotal - thisPaid) * 100) / 100;
+      const nextTotal = nextExp.reduce((s, e) => s + e.amount, 0);
+      const leftToSpend = Math.round((totalIncome - thisTotal) * 100) / 100;
+
+      const balEl = document.getElementById('left-balance');
+      balEl.textContent = fmt(leftToSpend);
+      balEl.classList.toggle('negative', leftToSpend < 0);
+
+      document.getElementById('cash-in-hand-sub').textContent = `Unpaid bills still to pay: ${fmt(thisUnpaid)}`;
+
+      const heroMoneyBtn = document.getElementById('hero-set-money-btn');
+      if (state.salary <= 0) {
+        heroMoneyBtn.className = 'setup-money-btn urgent';
+        heroMoneyBtn.innerHTML = `${UI_ICONS.wallet}<span>+ Enter Your Salary / Current Money</span>`;
+      } else {
+        heroMoneyBtn.className = 'setup-money-btn';
+        heroMoneyBtn.innerHTML = `${UI_ICONS.wallet}<span>Starting Money: <strong class="sensitive">${escapeHtml(fmt(state.salary))}</strong></span>${UI_ICONS.edit}`;
+      }
+
+      document.getElementById('total-income-val').textContent = fmt(totalIncome);
+      document.getElementById('salary-breakdown').textContent =
+        extraTotal > 0 ? `Base ${fmt(state.salary)} + ${fmt(extraTotal)}` : `Base Money: ${fmt(state.salary)}`;
+
+      document.getElementById('total-expense-val').textContent = fmt(thisTotal);
+      document.getElementById('paid-breakdown').textContent = `Paid so far: ${fmt(thisPaid)}`;
+      const paidCount = thisExp.filter(e => e.paid).length;
+      document.getElementById('paid-count-pill').textContent = `${paidCount}/${thisExp.length} paid`;
+
+      const pct = totalIncome > 0 ? Math.round((thisTotal / totalIncome) * 100) : (thisTotal > 0 ? 100 : 0);
+      document.getElementById('budget-pct-label').textContent = `${pct}% of income allocated`;
+      document.getElementById('next-month-preview').textContent = `Next month: ${fmt(nextTotal)}`;
+      const fill = document.getElementById('progress-fill');
+      fill.style.width = Math.min(100, pct) + '%';
+      fill.className = 'progress-fill' + (pct > 100 ? ' over' : pct >= 80 ? ' warn' : '');
+
+      // Filtered lists
+      const matchedThisExp = thisExp.filter(e => matchesSearch(e, q));
+      const matchedNextExp = nextExp.filter(e => matchesSearch(e, q));
+      const matchedFixed = state.fixedPayments.filter(f => matchesSearch(f, q));
+      const matchedOwed = state.owedToMe.filter(o => matchesSearch(o, q));
+      const matchedIncomes = state.extraIncomes.filter(i => matchesSearch(i, q));
+
+      document.getElementById('count-this').textContent = matchedThisExp.length;
+      document.getElementById('count-next').textContent = matchedNextExp.length;
+      document.getElementById('count-fixed').textContent = matchedFixed.length;
+      document.getElementById('count-owed').textContent = matchedOwed.length;
+
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === activeTab));
+
+      const filterBtn = document.getElementById('filter-unpaid-btn');
+      filterBtn.style.display = activeTab === 'this' ? 'inline-block' : 'none';
+      filterBtn.classList.toggle('active', unpaidOnly);
+
+      const fixedSummaryWrap = document.getElementById('fixed-summary-wrap');
+      fixedSummaryWrap.style.display = activeTab === 'fixed' ? 'block' : 'none';
+
+      const heading = document.getElementById('list-heading');
+      const listEl = document.getElementById('main-list');
+
+      if (activeTab === 'this' || activeTab === 'next') {
+        if (isSearching) {
+          heading.textContent = activeTab === 'this'
+            ? `Results in This Month (${matchedThisExp.length})`
+            : `Results in Next Month (${matchedNextExp.length})`;
+        } else {
+          heading.textContent = activeTab === 'this' ? "This Month's Expenses" : "Planned for Next Month";
+        }
+
+        let items = activeTab === 'this' ? matchedThisExp : matchedNextExp;
+        if (activeTab === 'this' && unpaidOnly) items = items.filter(e => !e.paid);
+        items = sortItems(items, sortMode, true);
+
+        if (items.length === 0) {
+          listEl.innerHTML = isSearching ? `
+            <div class="empty-state">
+              <div class="empty-icon-circle">${UI_ICONS.search}</div>
+              <div class="empty-text">No matching expenses</div>
+              <div class="empty-sub">Nothing matched "${escapeHtml(q)}" in ${activeTab === 'this' ? 'This Month' : 'Next Month'}. Check the other tabs or clear search.</div>
+            </div>` : `
+            <div class="empty-state">
+              <div class="empty-icon-circle">${SVG_LIBRARY[activeTab === 'this' ? 'receipt' : 'bills'].svg}</div>
+              <div class="empty-text">${activeTab === 'this' ? (unpaidOnly ? 'All bills paid!' : 'No expenses here yet') : 'Nothing deferred to next month'}</div>
+              <div class="empty-sub">${activeTab === 'this' ? (unpaidOnly ? 'Tap "Unpaid Only" again to view paid items.' : 'Tap "+ Expense" above, or add recurring obligations in the Fixed tab.') : 'Split or defer any bill from This Month to plan ahead.'}</div>
+            </div>`;
+        } else {
+          listEl.innerHTML = items.map(e => {
+            const isExp = expandedId === e.id;
+            const statusBadge = activeTab === 'this'
+              ? (e.paid ? `<span class="badge badge-paid">Paid</span>` : `<span class="badge badge-unpaid">To Pay</span>`)
+              : `<span class="badge badge-deferred">Next Month</span>`;
+            const isFixedBadge = e.fixedId ? `<span class="badge badge-fixed">Fixed</span>` : '';
+            const tagBadge = (e.tag && e.tag !== 'Fixed') ? `<span class="badge badge-split">${escapeHtml(e.tag)}</span>` : '';
+            const iconHtml = renderAvatarInner(e.iconType, e.iconValue, e.title, 'receipt');
+
+            return `
+              <div class="tx-card ${e.paid ? 'is-paid' : ''} ${isExp ? 'expanded' : ''}" onclick="toggleExpand('${e.id}')">
+                <div class="tx-main">
+                  ${activeTab === 'this' ? `
+                    <button class="tx-check ${e.paid ? 'checked' : ''}" onclick="togglePaid('${e.id}', event)" aria-label="Mark paid">
+                      ${e.paid ? UI_ICONS.check : ''}
+                    </button>` : ''}
+                  <div class="tx-icon">${iconHtml}</div>
+                  <div class="tx-info">
+                    <div class="tx-title">${escapeHtml(e.title)}</div>
+                    <div class="tx-meta">
+                      ${statusBadge}
+                      ${isFixedBadge}
+                      ${tagBadge}
+                      <span class="tx-date">${escapeHtml(e.date)}</span>
+                    </div>
+                  </div>
+                  <div class="tx-amount expense sensitive">-${fmt(e.amount)}</div>
+                </div>
+                <div class="tx-actions" onclick="event.stopPropagation()">
+                  ${activeTab === 'this' ? `
+                    <button class="mini-act-btn split" onclick="openSplitModal('${e.id}')">${UI_ICONS.split} Split</button>
+                    <button class="mini-act-btn defer" onclick="moveMonth('${e.id}', 'next')">${UI_ICONS.arrowRight} Next Mo</button>
+                  ` : `
+                    <button class="mini-act-btn defer" onclick="moveMonth('${e.id}', 'this')">${UI_ICONS.arrowLeft} This Mo</button>
+                  `}
+                  <button class="mini-act-btn" onclick="editExpense('${e.id}')">${UI_ICONS.edit} Edit</button>
+                  <button class="mini-act-btn danger" onclick="deleteExpense('${e.id}')">${UI_ICONS.trash}</button>
+                </div>
+              </div>`;
+          }).join('');
+        }
+      } else if (activeTab === 'fixed') {
+        const activeFixedAll = state.fixedPayments.filter(f => f.enabled);
+        const activeFixedTotal = activeFixedAll.reduce((s, f) => s + f.amount, 0);
+        heading.textContent = isSearching
+          ? `Results in Fixed (${matchedFixed.length})`
+          : 'Monthly Fixed Obligations';
+
+        fixedSummaryWrap.innerHTML = `
+          <div class="fixed-summary-card">
+            <div class="fixed-summary-top">
+              <div>
+                <div class="fixed-summary-label">Active Monthly Obligations (${activeFixedAll.length}/${state.fixedPayments.length} ON)</div>
+                <div class="fixed-summary-total sensitive">${fmt(activeFixedTotal)} / mo</div>
+              </div>
+              <div style="color:var(--blue); background:var(--blue-soft); width:40px; height:40px; border-radius:13px; display:grid; place-items:center;">
+                ${UI_ICONS.repeat}
+              </div>
+            </div>
+            <div class="fixed-summary-btns">
+              <button type="button" class="fixed-action-btn primary" onclick="openFixedModal()">
+                ${UI_ICONS.plus} Add Fixed
+              </button>
+              <button type="button" class="fixed-action-btn sync" onclick="syncAllFixedToThisMonth()">
+                ${UI_ICONS.check} Sync to This Month
+              </button>
+            </div>
+          </div>`;
+
+        const sortedFixed = sortItems(matchedFixed, sortMode, false);
+        if (sortedFixed.length === 0) {
+          listEl.innerHTML = isSearching ? `
+            <div class="empty-state">
+              <div class="empty-icon-circle">${UI_ICONS.search}</div>
+              <div class="empty-text">No matching fixed obligations</div>
+              <div class="empty-sub">Nothing matched "${escapeHtml(q)}" in Fixed Payments.</div>
+            </div>` : `
+            <div class="empty-state">
+              <div class="empty-icon-circle">${SVG_LIBRARY.repeat.svg}</div>
+              <div class="empty-text">No fixed monthly payments yet</div>
+              <div class="empty-sub">Add motorcycle payments, Chaabi Bank, Eqdom, Al Amana, or rent once—and toggle them on/off each month.</div>
+            </div>`;
+        } else {
+          listEl.innerHTML = sortedFixed.map(f => {
+            const isExp = expandedId === f.id;
+            const thisMoItem = thisExp.find(e => e.fixedId === f.id);
+            const inThisMonth = !!thisMoItem;
+            const iconHtml = renderAvatarInner(f.iconType, f.iconValue, f.title, 'repeat');
+
+            return `
+              <div class="tx-card ${f.enabled ? '' : 'fixed-card-dim'} ${isExp ? 'expanded' : ''}" onclick="toggleExpand('${f.id}')">
+                <div class="tx-main">
+                  <div class="tx-icon">${iconHtml}</div>
+                  <div class="tx-info">
+                    <div class="tx-title">${escapeHtml(f.title)}</div>
+                    <div class="tx-meta">
+                      ${f.enabled
+                        ? `<span class="badge badge-fixed">Auto Monthly ON</span>`
+                        : `<span class="badge badge-deferred">Paused</span>`}
+                      ${f.autoPaid ? `<span class="badge badge-paid">Auto-Paid</span>` : ''}
+                      ${f.note ? `<span class="tx-date">${escapeHtml(f.note)}</span>` : ''}
+                    </div>
+                  </div>
+                  <div style="text-align:right; margin-right:4px;">
+                    <div class="tx-amount expense sensitive">${fmt(f.amount)}</div>
+                    <div class="tx-date">/ month</div>
+                  </div>
+                  <label class="ios-switch" onclick="event.stopPropagation()" title="Toggle monthly auto-deduct">
+                    <input type="checkbox" ${f.enabled ? 'checked' : ''} onchange="toggleFixedEnabled('${f.id}', event)" />
+                    <span class="ios-slider"></span>
+                  </label>
+                </div>
+
+                <div class="fixed-card-footer" onclick="event.stopPropagation()">
+                  <span class="tx-date">${inThisMonth ? (thisMoItem.paid ? 'Paid for this month' : 'Deducted in This Month') : 'Not added to This Month yet'}</span>
+                  ${inThisMonth ? `
+                    <button type="button" class="fixed-month-pill added" onclick="removeFixedFromThisMonth('${f.id}', event)">
+                      ${UI_ICONS.check} In This Month • Skip
+                    </button>
+                  ` : `
+                    <button type="button" class="fixed-month-pill add" onclick="addFixedToThisMonth('${f.id}', event)">
+                      ${UI_ICONS.plus} Add to This Month
+                    </button>
+                  `}
+                </div>
+
+                <div class="tx-actions" onclick="event.stopPropagation()">
+                  <button class="mini-act-btn" onclick="openFixedModal('${f.id}')">${UI_ICONS.edit} Edit</button>
+                  <button class="mini-act-btn danger" onclick="deleteFixed('${f.id}')">${UI_ICONS.trash} Delete</button>
+                </div>
+              </div>`;
+          }).join('');
+        }
+      } else {
+        const sortedOwed = sortItems(matchedOwed, sortMode, false);
+        const owedTotal = sortedOwed.reduce((s, o) => s + o.amount, 0);
+        heading.textContent = isSearching
+          ? `Results in Owed (${sortedOwed.length})`
+          : `Owed to Me (${fmt(owedTotal)})`;
+
+        if (sortedOwed.length === 0) {
+          listEl.innerHTML = isSearching ? `
+            <div class="empty-state">
+              <div class="empty-icon-circle">${UI_ICONS.search}</div>
+              <div class="empty-text">No matching IOUs</div>
+              <div class="empty-sub">Nothing matched "${escapeHtml(q)}" in Owed to Me.</div>
+            </div>` : `
+            <div class="empty-state">
+              <div class="empty-icon-circle">${SVG_LIBRARY.owed.svg}</div>
+              <div class="empty-text">Nobody owes you money right now</div>
+              <div class="empty-sub">Tap "Owed Me" above to track money friends owe you—and attach their photo.</div>
+            </div>`;
+        } else {
+          listEl.innerHTML = sortedOwed.map(o => {
+            const isExp = expandedId === o.id;
+            const iconHtml = renderAvatarInner(o.iconType, o.iconValue, o.title, 'owed');
+            return `
+              <div class="tx-card ${isExp ? 'expanded' : ''}" onclick="toggleExpand('${o.id}')">
+                <div class="tx-main">
+                  <div class="tx-icon">${iconHtml}</div>
+                  <div class="tx-info">
+                    <div class="tx-title">${escapeHtml(o.title)}</div>
+                    <div class="tx-meta">
+                      <span class="badge badge-split">Pending</span>
+                      <span class="tx-date">${escapeHtml(o.date)}</span>
+                    </div>
+                  </div>
+                  <div class="tx-amount owed sensitive">+${fmt(o.amount)}</div>
+                </div>
+                <div class="tx-actions" onclick="event.stopPropagation()">
+                  <button class="mini-act-btn success" onclick="settleOwed('${o.id}', true)">${UI_ICONS.check} Paid → Add to Income</button>
+                  <button class="mini-act-btn danger" onclick="settleOwed('${o.id}', false)">${UI_ICONS.trash} Remove</button>
+                </div>
+              </div>`;
+          }).join('');
+        }
+      }
+
+      const incSec = document.getElementById('extra-income-section');
+      const incList = document.getElementById('income-list');
+      const sortedIncomes = sortItems(matchedIncomes, sortMode, false);
+      if (activeTab === 'this' && sortedIncomes.length > 0) {
+        incSec.style.display = 'block';
+        incList.innerHTML = sortedIncomes.map(i => {
+          const iconHtml = renderAvatarInner(i.iconType, i.iconValue, i.title, 'income');
+          return `
+            <div class="tx-card">
+              <div class="tx-main">
+                <div class="tx-icon">${iconHtml}</div>
+                <div class="tx-info">
+                  <div class="tx-title">${escapeHtml(i.title)}</div>
+                  <div class="tx-meta"><span class="tx-date">${escapeHtml(i.date)}</span></div>
+                </div>
+                <div class="tx-amount income sensitive">+${fmt(i.amount)}</div>
+                <button class="icon-btn" style="width:32px;height:32px;" onclick="deleteIncome('${i.id}')">${UI_ICONS.x}</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        incSec.style.display = 'none';
+      }
+    }
+
+    syncPinScreenUI();
+    render();
+  </script>
+</body>
+</html>
