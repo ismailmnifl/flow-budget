@@ -1,6 +1,4 @@
-﻿cd "C:\Users\ismai\OneDrive\Bureau\dev\flow-budget"
-
-@'
+﻿
 <div align="center">
 
 <img src="icon-512.png" alt="FlowBudget Logo" width="72" height="72" />
